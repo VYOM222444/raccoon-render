@@ -1,0 +1,240 @@
+[0 s] bundling
+[9 s] selecting composition (gl swangle, browser /home/runner/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell)
+[90mEnsuring browser executable[39m
+[90mCreated directory for temporary files[39m [90m/tmp/remotion-v4.0.530-assets72remjh4r7[39m
+[90mEnsured browser is available.[39m
+[40m openBrowser() [49m [90mOpening browser: gl = swangle, executable = /home/runner/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell, enableMultiProcessOnLinux = true[39m
+[90mUsing setpriv --pdeathsig SIGKILL so the browser is killed if the Node parent process dies (Linux).[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Loading root component - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 1ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Waiting for root component to load - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 14ms[39m[90m[39m
+[40m selectComposition() [49m [90mRunning calculateMetadata()...[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Running the calculateMetadata() function for composition Raccoon" handle was cleared after 1ms[39m[90m[39m
+[40m selectComposition() [49m [90mcalculateMetadata() took 3ms[39m
+[90mReceived SIGTERM signal. Killing browser process[39m
+[90mTrying to kill browser process group -3252[39m
+[10 s] rendering 1245 frames
+[40m renderMedia() [49m [90mFree memory:[39m [90m14683725824[39m [90mEstimated usage parallel encoding[39m [90m2073600000[39m
+[40m renderMedia() [49m [90mUsing concurrency:[39m [90m4[39m
+[40m renderMedia() [49m [90mdelayRender() timeout:[39m [90m180000[39m
+[40m renderMedia() [49m [90mCodec supports parallel rendering:[39m [90mtrue[39m
+[40m renderMedia() [49m [90mParallel encoding is enabled.[39m
+[40m renderMedia() [49m [90mRendering frames 0-99[39m
+[40m stitchFramesToVideo() [49m [90mEncoder: libx264, hardware accelerated: false[39m
+[40m prespawnFfmpeg() [49m [90mGenerated FFMPEG command:[39m
+[40m prespawnFfmpeg() [49m [90m-r,30 -f,image2pipe -s,1080x1920 -vcodec,mjpeg -i,- -c:v,libx264 -pix_fmt,yuv420p -video_track_timescale,90000 -crf,16 -y /tmp/react-motion-renderq56ent/pre-encode.mp4[39m
+[90mCreated directory for temporary files[39m [90m/tmp/remotion-v4.0.530-assetsibuv0gdh4h[39m
+[90mEnsuring browser executable[39m
+[90mEnsured browser is available.[39m
+[40m openBrowser() [49m [90mOpening browser: gl = swangle, executable = /home/runner/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell, enableMultiProcessOnLinux = true[39m
+[90mUsing setpriv --pdeathsig SIGKILL so the browser is killed if the Node parent process dies (Linux).[39m
+[10 s] 0%
+[40m Tab 0, delayRender() [49m [90m[90m"Loading root component - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 1ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Loading root component - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Waiting for root component to load - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 6ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Waiting for root component to load - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 8ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Waiting for Composition "Raccoon"" handle was cleared after 42ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Waiting for Composition "Raccoon"" handle was cleared after 51ms[39m[90m[39m
+[40m chrome [49m [31mgpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc:1437: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m chrome [49m [31mgpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc:1437: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Loading root component - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 1ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Loading root component - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Waiting for root component to load - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 28ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Waiting for Composition "Raccoon"" handle was cleared after 45ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Waiting for root component to load - See https://remotion.dev/docs/troubleshooting/loading-root-component if you experience a timeout" handle was cleared after 62ms[39m[90m[39m
+[40m chrome [49m [31mgpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc:1437: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Waiting for Composition "Raccoon"" handle was cleared after 72ms[39m[90m[39m
+[40m chrome [49m [31mgpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc:1437: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m console.warning [49m [90m[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m console.warning [49m [90m[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m console.warning [49m [90m[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m console.warning [49m [90m[]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 0" handle was cleared after 53975ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Building Raccoon" handle was cleared after 56089ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 2" handle was cleared after 61883ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Building Raccoon" handle was cleared after 64047ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 3" handle was cleared after 62759ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Building Raccoon" handle was cleared after 64319ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 0" handle was cleared after 0ms[39m[90m[39m
+[90mSeeking to frame 0 took 64178ms[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 1" handle was cleared after 70521ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Building Raccoon" handle was cleared after 71901ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 3" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 2" handle was cleared after 0ms[39m[90m[39m
+[90mSeeking to frame 3 took 71933ms[39m
+[90mSeeking to frame 2 took 71937ms[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 1" handle was cleared after 0ms[39m[90m[39m
+[90mSeeking to frame 1 took 75982ms[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 4" handle was cleared after 1ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 4" handle was cleared after 103ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 5" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 7" handle was cleared after 74ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 7" handle was cleared after 77ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 6" handle was cleared after 88ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 6" handle was cleared after 93ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 5" handle was cleared after 98ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 8" handle was cleared after 50ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 8" handle was cleared after 56ms[39m[90m[39m
+[151 s] 5%
+[40m Tab 2, delayRender() [49m [90m[90m"frame 10" handle was cleared after 60ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 10" handle was cleared after 65ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 12" handle was cleared after 48ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 12" handle was cleared after 53ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 9" handle was cleared after 83ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 9" handle was cleared after 90ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 11" handle was cleared after 108ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 11" handle was cleared after 112ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 13" handle was cleared after 42ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 13" handle was cleared after 52ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 15" handle was cleared after 52ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 14" handle was cleared after 60ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 15" handle was cleared after 60ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 14" handle was cleared after 67ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 16" handle was cleared after 47ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 16" handle was cleared after 51ms[39m[90m[39m
+[241 s] 10%
+[40m Tab 1, delayRender() [49m [90m[90m"frame 17" handle was cleared after 54ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 17" handle was cleared after 61ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 18" handle was cleared after 78ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 18" handle was cleared after 89ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 19" handle was cleared after 88ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 19" handle was cleared after 92ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 20" handle was cleared after 25ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 20" handle was cleared after 28ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 21" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 21" handle was cleared after 23ms[39m[90m[39m
+[280 s] 15%
+[40m Tab 0, delayRender() [49m [90m[90m"frame 24" handle was cleared after 38ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 24" handle was cleared after 41ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 22" handle was cleared after 45ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 22" handle was cleared after 49ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 23" handle was cleared after 55ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 23" handle was cleared after 58ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 25" handle was cleared after 29ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 25" handle was cleared after 32ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 26" handle was cleared after 50ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 26" handle was cleared after 68ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 28" handle was cleared after 33ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 28" handle was cleared after 36ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 27" handle was cleared after 66ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 27" handle was cleared after 72ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 29" handle was cleared after 35ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 29" handle was cleared after 38ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 30" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 30" handle was cleared after 37ms[39m[90m[39m
+[368 s] 20%
+[40m Tab 3, delayRender() [49m [90m[90m"frame 31" handle was cleared after 53ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 31" handle was cleared after 57ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 32" handle was cleared after 44ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 32" handle was cleared after 48ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 33" handle was cleared after 52ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 33" handle was cleared after 54ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 34" handle was cleared after 20ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 34" handle was cleared after 24ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 36" handle was cleared after 42ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 36" handle was cleared after 46ms[39m[90m[39m
+[418 s] 25%
+[40m Tab 3, delayRender() [49m [90m[90m"frame 35" handle was cleared after 68ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 35" handle was cleared after 75ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 37" handle was cleared after 60ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 37" handle was cleared after 66ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 38" handle was cleared after 35ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 38" handle was cleared after 39ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 40" handle was cleared after 43ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 39" handle was cleared after 45ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 40" handle was cleared after 48ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 39" handle was cleared after 51ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 41" handle was cleared after 86ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 41" handle was cleared after 89ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 42" handle was cleared after 70ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 42" handle was cleared after 75ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 43" handle was cleared after 82ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 43" handle was cleared after 93ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 44" handle was cleared after 102ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 44" handle was cleared after 105ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 45" handle was cleared after 67ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 45" handle was cleared after 71ms[39m[90m[39m
+[500 s] 30%
+[40m Tab 2, delayRender() [49m [90m[90m"frame 46" handle was cleared after 45ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 46" handle was cleared after 48ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 47" handle was cleared after 66ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 47" handle was cleared after 73ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 48" handle was cleared after 54ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 49" handle was cleared after 56ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 49" handle was cleared after 67ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 48" handle was cleared after 73ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 50" handle was cleared after 89ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 50" handle was cleared after 93ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 51" handle was cleared after 32ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 51" handle was cleared after 35ms[39m[90m[39m
+[593 s] 35%
+[40m Tab 2, delayRender() [49m [90m[90m"frame 54" handle was cleared after 46ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 54" handle was cleared after 63ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 53" handle was cleared after 63ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 53" handle was cleared after 72ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 52" handle was cleared after 59ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 52" handle was cleared after 69ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 55" handle was cleared after 65ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 55" handle was cleared after 69ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 56" handle was cleared after 33ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 56" handle was cleared after 39ms[39m[90m[39m
+[630 s] 40%
+[40m Tab 1, delayRender() [49m [90m[90m"frame 57" handle was cleared after 59ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 58" handle was cleared after 58ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 58" handle was cleared after 73ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 57" handle was cleared after 67ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 59" handle was cleared after 32ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 59" handle was cleared after 38ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 60" handle was cleared after 17ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 60" handle was cleared after 21ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 61" handle was cleared after 25ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 61" handle was cleared after 31ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 62" handle was cleared after 61ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 63" handle was cleared after 62ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 62" handle was cleared after 72ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 63" handle was cleared after 65ms[39m[90m[39m
+[677 s] 45%
+[40m Tab 0, delayRender() [49m [90m[90m"frame 64" handle was cleared after 28ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 64" handle was cleared after 32ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 65" handle was cleared after 34ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 65" handle was cleared after 36ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 66" handle was cleared after 17ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 66" handle was cleared after 20ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 67" handle was cleared after 35ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 67" handle was cleared after 44ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 68" handle was cleared after 15ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 68" handle was cleared after 19ms[39m[90m[39m
+[723 s] 50%
+[40m Tab 1, delayRender() [49m [90m[90m"frame 69" handle was cleared after 15ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 69" handle was cleared after 19ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 70" handle was cleared after 15ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 70" handle was cleared after 20ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 71" handle was cleared after 29ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 71" handle was cleared after 32ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 72" handle was cleared after 28ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 72" handle was cleared after 37ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 73" handle was cleared after 29ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 73" handle was cleared after 32ms[39m[90m[39m
+[780 s] 55%
+[40m Tab 2, delayRender() [49m [90m[90m"frame 74" handle was cleared after 37ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 74" handle was cleared after 44ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 75" handle was cleared after 37ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 75" handle was cleared after 44ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 76" handle was cleared after 27ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 76" handle was cleared after 33ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 77" handle was cleared after 18ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 77" handle was cleared after 20ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 78" handle was cleared after 0ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 78" handle was cleared after 23ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 79" handle was cleared after 45ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 79" handle was cleared after 56ms[39m[90m[39m
+[829 s] 60%
+[40m Tab 0, delayRender() [49m [90m[90m"frame 80" handle was cleared after 22ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 80" handle was cleared after 35ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"frame 81" handle was cleared after 21ms[39m[90m[39m
+[40m Tab 1, delayRender() [49m [90m[90m"Setting the current frame to 81" handle was cleared after 28ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"frame 82" handle was cleared after 29ms[39m[90m[39m
+[40m Tab 2, delayRender() [49m [90m[90m"Setting the current frame to 82" handle was cleared after 36ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"frame 83" handle was cleared after 41ms[39m[90m[39m
+[40m Tab 3, delayRender() [49m [90m[90m"Setting the current frame to 83" handle was cleared after 52ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"frame 84" handle was cleared after 26ms[39m[90m[39m
+[40m Tab 0, delayRender() [49m [90m[90m"Setting the current frame to 84" handle was cleared after 32ms[39m[90m[39m
