@@ -12,7 +12,7 @@ export const raccoon: FilmDef = {
   voice: 'raccoon/voice.wav',
   // RicksClips: one word at a time, centre at 72% of the height, about 4.7% of the frame tall, a heavy white rounded
   // font (ours: Fredoka, open licence) with a black outline, sentence case
-  captions: { words: 1, minHold: 0.3, y: 0.706, lead: 0.05, font: 'Fredoka', weight: 700, size: 110, color: '#FFFFFF', stroke: 14, strokeColor: '#0a0608', shadow: '0px 6px 10px rgba(0,0,0,0.45)' },
+  captions: { words: 1, minHold: 0.33, y: 0.706, lead: 0.05, font: 'Fredoka', weight: 700, size: 78, color: '#FFFFFF', stroke: 11, strokeColor: '#0a0608', shadow: '0px 6px 10px rgba(0,0,0,0.45)' },
   overlay: cards(CARD_TIMES),
   create: (canvas, o) => Film.create(canvas, o, 'sunset'),
 };

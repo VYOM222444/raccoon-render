@@ -1,26 +1,144 @@
 {
- "_about": "Round 1 mix: voice + effects only. The music (Pajero Chase, start 0:02) is added in the YouTube/Instagram apps, so no bed here; beats.json has its beat grid in film time. Each event: [file in public/raccoon/sfx/, when the given offset lands, the offset in the file, gain dB, trim or null, fade-out s].",
+ "_about": "Round 1 (script B): voice + effects only; music added in the apps (Pajero Chase from 0:02). Times are words (mix.py when()), so a re-take moves them. [file, when, offset in file, gain dB, trim, fade-out s].",
  "end": "last+0.6",
  "voice_eq": "bass=g=1.5:f=150:w=0.7,highshelf=g=2:f=6000:w=0.7",
  "lufs": -14,
  "events": [
-  ["whoosh.mp3", 2.13, 0.04, -13, null, 0.2],
-  ["card_pop.mp3", "one", 0.02, -12, null, 0.1],
-  ["crew_laugh.mp3", 5.62, 0.25, -17, null, 0.4],
-  ["crew_laugh.mp3", 9.15, 0.25, -18, null, 0.4],
-  ["bank_alarm.mp3", 11.63, 0.0, -15, null, 0.1],
-  ["bank_alarm.mp3", 13.63, 0.0, -16, null, 0.3],
-  ["door_slam.mp3", 15.62, 0.01, -12, null, 0.1],
-  ["whoosh.mp3", 16.13, 0.04, -11, null, 0.3],
-  ["star_ding.mp3", "star", 0.01, -11, null, 0.2],
-  ["star_ding.mp3", "stars", 0.01, -10, null, 0.2],
-  ["siren.mp3", 19.13, 0.2, -16, null, 0.3],
-  ["helicopter.mp3", 21.13, 0.1, -14, null, 0.4],
-  ["siren.mp3", 21.64, 0.2, -18, null, 0.5],
-  ["whoosh.mp3", 23.12, 0.04, -12, null, 0.2],
-  ["whoosh.mp3", 24.12, 0.04, -16, null, 0.3],
-  ["card_pop.mp3", "A", 0.02, -10, null, 0.1],
-  ["card_pop.mp3", "B", 0.02, -10, null, 0.1],
-  ["card_pop.mp3", "C", 0.02, -10, null, 0.1]
+  [
+   "whoosh.mp3",
+   "bank-0.02",
+   0.04,
+   -13,
+   null,
+   0.2
+  ],
+  [
+   "card_pop.mp3",
+   "one",
+   0.02,
+   -12,
+   null,
+   0.1
+  ],
+  [
+   "crew_laugh2.mp3",
+   "laughed.e-0.1",
+   0.0,
+   -15,
+   null,
+   0.4
+  ],
+  [
+   "crew_laugh2.mp3",
+   "pops.e",
+   0.0,
+   -17,
+   null,
+   0.4
+  ],
+  [
+   "bank_alarm.mp3",
+   "alarm",
+   0.0,
+   -15,
+   null,
+   0.1
+  ],
+  [
+   "bank_alarm.mp3",
+   "dive",
+   0.0,
+   -16,
+   null,
+   0.3
+  ],
+  [
+   "door_slam.mp3",
+   "floor-0.1",
+   0.01,
+   -12,
+   null,
+   0.1
+  ],
+  [
+   "whoosh.mp3",
+   "floor+0.4",
+   0.04,
+   -11,
+   null,
+   0.3
+  ],
+  [
+   "star_ding.mp3",
+   "star",
+   0.01,
+   -11,
+   null,
+   0.2
+  ],
+  [
+   "star_ding.mp3",
+   "stars",
+   0.01,
+   -10,
+   null,
+   0.2
+  ],
+  [
+   "siren.mp3",
+   "By",
+   0.2,
+   -16,
+   null,
+   0.3
+  ],
+  [
+   "helicopter.mp3",
+   "helicopter",
+   0.1,
+   -14,
+   null,
+   0.4
+  ],
+  [
+   "siren.mp3",
+   "helicopter+0.5",
+   0.2,
+   -18,
+   null,
+   0.5
+  ],
+  [
+   "whoosh.mp3",
+   "And-0.02",
+   0.04,
+   -14,
+   null,
+   0.2
+  ],
+  [
+   "card_pop.mp3",
+   "A",
+   0.02,
+   -10,
+   null,
+   0.1
+  ],
+  [
+   "card_pop.mp3",
+   "B",
+   0.02,
+   -10,
+   null,
+   0.1
+  ],
+  [
+   "card_pop.mp3",
+   "C",
+   0.02,
+   -10,
+   null,
+   0.1
+  ]
  ]
 }

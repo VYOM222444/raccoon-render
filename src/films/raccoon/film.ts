@@ -158,12 +158,14 @@ const W = {
   heli: at('helicopter'),
   hundred: at('hundred'),
   then: at('And'),
-  corner: at('corner'),
-  waving: at('Waving'),
-  me: at('me'),
+  steps: at('steps'),
+  right: at('Right'),
+  two2: at('Two', 1),
   my: at('My'),
-  you: at('You'),
+  she1: at('She'),
+  she2: at('She', 1),
   pizza: at('pizza'),
+  rule: at('Rule'),
   so: at('So', 1),
   a: at('A'),
   b: at('B'),
@@ -205,9 +207,9 @@ function speed(t: number) {
   if (t < W.floor) return 0;
   if (t < W.floor + 1.2) return 32 * easeInOutCubic(remap(t, W.floor, W.floor + 1.2));
   if (t < W.then) return 32;
-  if (t < W.then + 0.6) return lerp(32, 3, remap(t, W.then, W.then + 0.6));
-  if (t < W.so) return 3;
-  return 8;
+  // round 1 (script B): she steps off the curb, he stands on the brake and stops just short of her
+  if (t < W.right) return 32 * (1 - easeOutCubic(remap(t, W.then, W.right)));
+  return 0;
 }
 const DT = 1 / 240;
 const DIST: number[] = [0];
@@ -240,6 +242,15 @@ function shots(L: Look): Shot[] {
   const crew = (talker: number) => (t: number, f: Film) => {
     for (let i = 0; i < 4; i++)
       f.put(CREWS[i], crewSeat(i), { face: i === talker && mouth(t) > 1 ? 'smug' : 'laugh', arms: i % 2 ? 'up' : 'down', talk: i === talker ? mouth(t) : 1, bob: 6 * Math.sin(t * 14 + i) });
+  };
+  /** Stopped in front of mom (round 1, script B): him, the crew and the bags, the heat still on, mom in the road. */
+  const stopAct = (face: Pose['face'], glasses: boolean, talk?: number) => (t: number, f: Film) => {
+    f.put('rocky', DRIVER, { face, arms: 'wheel', turn: 0.25, talk: talk ?? Math.min(mouth(t), 2), glasses });
+    for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'shock', arms: 'down', bob: 2 * Math.sin(t * 6 + i) }); // no laughing now
+    f.world.bags.forEach((g, i) => { g.visible = true; g.position.set(CREW_X[i], 0.62, BACK.z + 0.25); });
+    f.heat(5, Math.sin(t * Math.PI * 6) > 0 ? 1 : 0);
+    f.chase(t);
+    f.put('mom', momAt(t), { face: 'laugh', arms: t < W.my ? 'bagwave' : 'bags', wave: t * 1.8 });
   };
   const chaseAct = (t: number, f: Film) => {
     driver('determined')(t, f);
@@ -381,42 +392,93 @@ function shots(L: Look): Shot[] {
       cam: (t) => ({ pos: drift(move(t, C.hundred, C.then, V(-1.9, 0.45, 4.6), V(-1.5, 0.5, 3.7)), t, 2), tgt: V(0.1, 0.95, 0), fov: 38 }),
       act: chaseAct,
     },
+    // ---- round 1, script B: the rule gets tested by the one person he can't run over (cinema-skill shot rules:
+    // long lens and a slow push for the step-off, shallow focus on the faces, no cut on the reveal before it lands)
     {
-      // "And then I see her. On the corner. Two grocery bags. Waving right at me.": everything slows; a push-in on mom
-      id: 'mom on the corner', a: C.then, b: W.me + 0.35, look: L, hand: 0.7,
-      cam: (t) => ({ pos: drift(V(0.6, 3.3, 0.25), t), tgt: momAt(t).add(V(0, 0.95, 0)), fov: lerp(34, 12, easeInOutSine(remap(t, W.then, W.me + 0.35))) }),
-      act: (t, f) => f.put('mom', momAt(t), { face: 'laugh', arms: 'bagwave', wave: t * 1.8 }),
+      // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
+      id: 'she steps off the curb', a: C.then, b: W.right, look: L, hand: 0.4,
+      cam: (t) => ({ pos: drift(V(3.6, 0.85, 10.5), t, 0.5), tgt: momAt(t).add(V(0, 0.8, 0)).lerp(V(0.3, 0.9, 1.5), 0.45), fov: lerp(52, 36, easeInOutSine(remap(t, C.then, W.right))) }),
+      act: stopAct('shock', true),
     },
     {
-      // the gasp and "My mom.": his face, the shades come off, a punch-in on "My"
-      id: 'my mom', a: W.me + 0.35, b: W.you, look: L, hand: 0.5,
+      // "Right in front of me.": his face, the brake, shades still on
+      id: 'right in front of me', a: W.right, b: W.two2, look: L, hand: 0.6,
+      cam: (t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }),
+      act: stopAct('shock', true, 4),
+    },
+    {
+      // "Two grocery bags.": HER face, close, smiling, waving with the bags (she has no idea)
+      id: 'mom close-up', a: W.two2, b: W.my, look: L, hand: 0.5, aperture: 0.6,
+      cam: (t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }),
+      act: stopAct('shock', true),
+    },
+    {
+      // "My mom.": the shades come off, his face falls (worried, never a smile), a punch-in on "My"
+      id: 'my mom', a: W.my, b: W.she1, look: L, hand: 0.4,
       cam: (t) => {
-        const k = easeInOutCubic(remap(t, W.my - 0.08, W.my + 0.15));
-        return { pos: drift(V(0.28, 1.54, 1.4).lerp(V(0.34, 1.5, 1.0), k), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 };
+        const k = easeInOutCubic(remap(t, W.my - 0.05, W.my + 0.2));
+        return { pos: drift(V(0.3, 1.54, 1.25).lerp(V(0.36, 1.5, 0.85), k), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 };
       },
-      act: (t, f) => f.put('rocky', DRIVER, { face: t < W.me + 0.7 ? 'worried' : 'shock', arms: 'wheel', turn: 0.25, talk: mouth(t), glasses: t < W.me + 0.7 }),
+      act: stopAct('worried', false, 1),
     },
     {
-      // "You see, she thinks I deliver pizza.": the pizza cap on the dash
-      id: 'the pizza cap', a: W.you, b: W.so, look: L, hand: 0.7,
-      cam: (t) => ({ pos: drift(move(t, W.you, W.so, V(-0.05, 1.5, -0.45), V(-0.2, 1.42, -0.25)), t), tgt: V(-0.48, 0.95, 0.38), fov: lerp(36, 28, remap(t, W.you, W.so)) }),
-      act: (t, f) => { f.world.cap.visible = true; },
+      // "She walked six blocks to bring me lunch.": low and wide, her small in front of the big orange car
+      id: 'lunch', a: W.she1, b: W.she2, look: L, hand: 0.7,
+      cam: (t) => ({ pos: drift(move(t, W.she1, W.she2, V(0.2, 0.55, 10.0), V(0.3, 0.6, 9.2)), t), tgt: V(0.6, 0.95, 3.0), fov: 42 }),
+      act: stopAct('worried', false, 1),
     },
     {
-      // "So, what would you do?": him at the wheel, worried, the answer cards over the picture (Cards.tsx)
-      id: 'what would you do', a: W.so, b: W.end, look: L, hand: 0.6,
-      cam: (t) => ({ pos: drift(move(t, W.so, W.end, V(-0.1, 2.25, 3.3), V(-0.1, 2.05, 2.8)), t), tgt: HEAD.clone().add(V(-0.2, 0.25, 0)), fov: 46 }),
-      act: (t, f) => {
-        f.world.cap.visible = true;
-        f.put('rocky', DRIVER, { face: 'worried', arms: 'wheel', turn: 0.25, talk: mouth(t), glasses: false });
-      },
+      // "She thinks I deliver pizza.": the SLICE EXPRESS cap on the dash, him behind it
+      id: 'the pizza cap', a: W.she2, b: W.rule, look: L, hand: 0.6,
+      cam: (t) => ({ pos: drift(move(t, W.she2, W.rule, V(-0.2, 1.5, -0.6), V(-0.28, 1.42, -0.35)), t), tgt: V(-0.5, 1.02, 0.38), fov: 44 }),
+      act: (t, f) => { stopAct('worried', false, 1)(t, f); f.world.cap.visible = true; },
+    },
+    {
+      // "Rule number one: never stop.": the RULE #1 card swinging on the mirror, his face soft behind it
+      id: 'rule #1', a: W.rule, b: W.so, look: L, hand: 0.5, aperture: 0.6,
+      cam: (t) => ({ pos: drift(move(t, W.rule, W.so, V(-0.42, 1.56, 2.5), V(-0.42, 1.54, 2.05)), t), tgt: V(-0.4, 1.52, 0.49), fov: 30 }),
+      act: (t, f) => { stopAct('worried', false, 1)(t, f); f.world.cap.visible = true; },
+    },
+    // ---- the question, split into quick shots (v1: one 8 s still shot; ref median shot 1.5 s)
+    {
+      id: 'what would you do', a: W.so, b: W.a, look: L, hand: 0.6,
+      cam: (t) => ({ pos: drift(move(t, W.so, W.a, V(-0.1, 2.0, 3.0), V(-0.1, 1.9, 2.5)), t), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 }),
+      act: (t, f) => { stopAct('worried', false, 1)(t, f); f.world.cap.visible = true; },
+    },
+    {
+      // "A, stop for her.": from behind the car, her in the headlights
+      id: 'A: stop', a: W.a, b: W.b, look: L, hand: 0.8,
+      cam: (t) => ({ pos: drift(move(t, W.a, W.b, V(0.4, 3.6, -5.0), V(0.4, 3.3, -4.3)), t), tgt: momAt(t).add(V(0, 0.6, 0)), fov: 36 }),
+      act: stopAct('worried', false, 1),
+    },
+    {
+      // "B, swerve and keep going.": high, the open lane beside her and the police behind
+      id: 'B: swerve', a: W.b, b: W.c, look: L, hand: 1.0,
+      cam: (t) => ({ pos: drift(move(t, W.b, W.c, V(3.2, 6.2, 7.5), V(2.6, 5.4, 6.5)), t), tgt: V(0, 0.5, -1.5), fov: 48 }),
+      act: stopAct('determined', false, 1),
+    },
+    {
+      // "C, pick her up and make her part of the crew.": the crew in the back, grinning
+      id: 'C: the crew', a: W.c, b: W.comment, look: L, hand: 1.0,
+      cam: (t) => ({ pos: drift(move(t, W.c, W.comment, V(-0.12, 1.3, 0.45), V(-0.08, 1.28, 0.3)), t), tgt: V(0, 1.85, BACK.z), fov: 64 }),
+      act: (t, f) => { stopAct('worried', false, 1)(t, f); for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'smug', arms: i % 2 ? 'up' : 'down', bob: 4 * Math.sin(t * 10 + i) }); f.world.bags.forEach((g) => { g.visible = false; }); },
+    },
+    {
+      // "Comment A, B or C.": back on his face, looking at us
+      id: 'comment', a: W.comment, b: W.end, look: L, hand: 0.5,
+      cam: (t) => ({ pos: drift(move(t, W.comment, W.end, V(0.3, 1.55, 1.5), V(0.33, 1.53, 1.15)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }),
+      act: stopAct('worried', false, 1),
     },
   ];
   return S;
 }
-/** Mom on the right-hand sidewalk, coming towards the car as it slows. */
+/** Mom (round 1, script B): on the right-hand kerb as the car brakes, then she steps off it into his lane, slowly
+ *  (the slow motion), ending ~2.8 m in front of the bumper where the car stops. */
 function momAt(t: number) {
-  return V(8.9, 0.18, 13 - (dist(t) - dist(W.then)));
+  const zStop = 5.0 + (dist(W.right) - dist(W.then));
+  const k = easeInOutSine(remap(t, W.steps - 0.1, W.right + 0.6));
+  const x = lerp(7.8, 0.9, k);
+  return V(x, x > 7.05 ? 0.18 : 0, zStop - (dist(t) - dist(W.then)));
 }
 
 /** Blend two looks (or grades) k of the way from a to b: numbers, number arrays, '#rrggbb' colours and Vector3s blend,
@@ -687,7 +749,7 @@ export class Film {
       const p0 = w.walkers[i].clone();
       p0.z += w.street.position.z;
       // round 1: nobody stands next to mom (a passer-by in shades read as the driver)
-      const nearMom = t >= C.then - 0.1 && t < W.you && p0.distanceTo(momAt(t)) < 3;
+      const nearMom = t >= C.then - 0.1 && p0.distanceTo(momAt(t)) < 3;
       if (nearMom || Math.abs(p0.z - cz) < 1.5 || p0.z < -120 || p0.z > 120) {
         a.hide();
         continue;

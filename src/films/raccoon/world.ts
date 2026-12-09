@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { boxUVs, canvasTexture } from '../../engine/paint';
 import { rng } from '../../engine/util';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const R = rng(77);
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -75,26 +76,57 @@ function neonSign(text: string, color: string, w: number, h: number) {
 }
 
 /** A little cartoon car: a rounded body, a cabin, four wheels, lights. Faces +z. */
+
+/** A rounded box (round 1, owner: "the cars look like boxes"). */
+function rbox(w: number, h: number, d: number, r: number, m: THREE.Material, parent: THREE.Object3D, x: number, y: number, z: number) {
+  return mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2) * 0.999), m, parent, x, y, z);
+}
+/** The details that make a box read as a car: wheels (tyre, hubcap, arch shadow), round head and tail lights with
+ *  chrome rims, a grille, bumpers both ends, side mirrors and a door seam. w = body width, l = length, y0 = sill. */
+function carDetails(g: THREE.Object3D, w: number, l: number, y0: number, wheelR = 0.36) {
+  const tyre = mat('#18141c', 0.85);
+  const hub = new THREE.MeshStandardMaterial({ color: '#dcdce6', roughness: 0.2, metalness: 0.8 });
+  const arch = new THREE.MeshStandardMaterial({ color: '#120e16', roughness: 1, side: THREE.DoubleSide });
+  const chrome = new THREE.MeshStandardMaterial({ color: '#eeeef4', roughness: 0.15, metalness: 0.9 });
+  const wz = l / 2 - wheelR - 0.38;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const t = mesh(new THREE.CylinderGeometry(wheelR, wheelR, 0.28, 24), tyre, g, sx * (w / 2 - 0.1), wheelR, sz * wz);
+    t.rotation.z = Math.PI / 2;
+    const h = mesh(new THREE.CylinderGeometry(wheelR * 0.55, wheelR * 0.55, 0.03, 20), hub, g, sx * (w / 2 + 0.05), wheelR, sz * wz, false);
+    h.rotation.z = Math.PI / 2;
+    const a = mesh(new THREE.CircleGeometry(wheelR + 0.08, 24, 0, Math.PI), arch, g, sx * (w / 2 + 0.006), wheelR + 0.02, sz * wz, false);
+    a.rotation.y = sx * Math.PI / 2;
+  }
+  const head = new THREE.MeshStandardMaterial({ color: '#fffbe0', emissive: '#fff2b8', emissiveIntensity: 1.4 });
+  const tail = new THREE.MeshStandardMaterial({ color: '#ff3040', emissive: '#ff2030', emissiveIntensity: 1.3 });
+  for (const sx of [-1, 1]) {
+    const hl = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 20), head, g, sx * (w / 2 - 0.3), y0 + 0.3, l / 2 + 0.01, false);
+    hl.rotation.x = Math.PI / 2;
+    const rim = mesh(new THREE.TorusGeometry(0.135, 0.022, 8, 24), chrome, g, sx * (w / 2 - 0.3), y0 + 0.3, l / 2 + 0.04, false);
+    rim.rotation.z = 0;
+    rbox(0.34, 0.13, 0.06, 0.03, tail, g, sx * (w / 2 - 0.28), y0 + 0.32, -l / 2 - 0.01);
+    // side mirror
+    rbox(0.08, 0.1, 0.16, 0.03, chrome, g, sx * (w / 2 + 0.06), y0 + 0.62, l * 0.12);
+  }
+  rbox(0.62, 0.2, 0.05, 0.04, mat('#1c1820', 0.5), g, 0, y0 + 0.26, l / 2 + 0.01); // grille
+  rbox(w + 0.06, 0.12, 0.14, 0.05, chrome, g, 0, y0 + 0.05, l / 2 + 0.04); // front bumper
+  rbox(w + 0.06, 0.12, 0.14, 0.05, chrome, g, 0, y0 + 0.05, -l / 2 - 0.04); // rear bumper
+  for (const sx of [-1, 1]) box(0.01, 0.42, 0.02, mat('#1c1820', 0.7), g, sx * (w / 2 + 0.004), y0 + 0.3, 0.1); // door seam
+}
+
 function cartoonCar(parent: THREE.Object3D, color: string, x: number, z: number, flip = false) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   if (flip) g.rotation.y = Math.PI;
   parent.add(g);
   const body = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.2 });
-  box(1.8, 0.6, 3.8, body, g, 0, 0.6, 0);
-  box(1.5, 0.55, 1.9, body, g, 0, 1.15, -0.25);
-  box(1.42, 0.42, 1.95, new THREE.MeshStandardMaterial({ color: '#2a3a5a', roughness: 0.1, metalness: 0.5 }), g, 0, 1.15, -0.25); // windows
-  const tyre = mat('#1a1620', 0.8);
-  for (const [wx, wz] of [[-0.85, 1.2], [0.85, 1.2], [-0.85, -1.2], [0.85, -1.2]]) {
-    const w = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 16), tyre, g, wx, 0.34, wz);
-    w.rotation.z = Math.PI / 2;
-  }
-  const head = new THREE.MeshStandardMaterial({ color: '#fff8d0', emissive: '#fff0b0', emissiveIntensity: 1.2 });
-  const tail = new THREE.MeshStandardMaterial({ color: '#ff3040', emissive: '#ff2030', emissiveIntensity: 1.2 });
-  for (const sx of [-0.6, 0.6]) {
-    box(0.3, 0.14, 0.05, head, g, sx, 0.7, 1.91);
-    box(0.3, 0.14, 0.05, tail, g, sx, 0.7, -1.91);
-  }
+  rbox(1.8, 0.62, 3.8, 0.22, body, g, 0, 0.62, 0); // the body, rounded
+  rbox(1.5, 0.56, 2.0, 0.24, body, g, 0, 1.18, -0.25); // the cabin
+  const glass = new THREE.MeshStandardMaterial({ color: '#3a5a86', roughness: 0.08, metalness: 0.6 });
+  rbox(1.53, 0.36, 1.7, 0.12, glass, g, 0, 1.2, -0.25); // side windows (inset band)
+  rbox(1.36, 0.38, 2.03, 0.12, glass, g, 0, 1.2, -0.25); // windshield + rear window
+  box(0.06, 0.38, 0.06, body, g, 0.77, 1.2, -0.25); box(0.06, 0.38, 0.06, body, g, -0.77, 1.2, -0.25); // door pillars
+  carDetails(g, 1.8, 3.8, 0.31);
   return g;
 }
 
@@ -182,10 +214,11 @@ export function buildWorld(scene: THREE.Scene): World {
   const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8f0', roughness: 0.15, metalness: 0.9 });
   const leather = mat('#f3e2c4', 0.55);
   const dark = mat('#2a2230', 0.7);
-  box(1.9, 0.55, 4.3, paintM, car, 0, 0.58, 0); // the body
-  const hood = box(1.86, 0.12, 1.5, paintM, car, 0, 0.9, 1.3); // the hood, sloping down to the nose
+  rbox(1.9, 0.6, 4.3, 0.22, paintM, car, 0, 0.62, 0); // the body, rounded (round 1)
+  carDetails(car, 1.9, 4.3, 0.32, 0.38);
+  const hood = rbox(1.82, 0.12, 1.5, 0.05, paintM, car, 0, 0.92, 1.3); // the hood, sloping down to the nose
   hood.rotation.x = 0.07;
-  box(1.86, 0.12, 1.3, paintM, car, 0, 0.9, -1.45); // the rear deck
+  rbox(1.82, 0.12, 1.3, 0.05, paintM, car, 0, 0.92, -1.45); // the rear deck
     box(1.94, 0.1, 0.12, chrome, car, 0, 0.48, 2.17); // the front bumper
   // the cabin: floor, dashboard, seats
   box(1.7, 0.05, 2.4, dark, car, 0, 0.36, -0.4);
@@ -254,7 +287,7 @@ export function buildWorld(scene: THREE.Scene): World {
   roadG.rotateX(-Math.PI / 2);
   const road = mesh(roadG, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85 }), street, 0, 0, 0, false);
   road.receiveShadow = true;
-  const walkM = mat('#ecc8b4', 0.85);
+  const walkM = mat('#c9ccd8', 0.85); // round 1: cool concrete (warmth was +0.27 vs ref +0.09)
   for (const sx of [-1, 1]) {
     mesh(new THREE.BoxGeometry(5, 0.18, LEN), walkM, street, sx * 9.5, 0.09, 0, false);
     mesh(new THREE.BoxGeometry(0.25, 0.2, LEN), mat('#f4f0e8', 0.6), street, sx * 7.05, 0.1, 0, false); // the kerb
@@ -437,9 +470,11 @@ export function buildWorld(scene: THREE.Scene): World {
     const pc = cartoonCar(root, '#f4f4f8', 0, -12, false);
     const red = new THREE.MeshStandardMaterial({ color: '#ff2a2a', emissive: '#ff1010', emissiveIntensity: 2 });
     const blue = new THREE.MeshStandardMaterial({ color: '#2a5aff', emissive: '#1040ff', emissiveIntensity: 2 });
-    box(0.5, 0.18, 0.3, red, pc, -0.3, 1.5, -0.2);
-    box(0.5, 0.18, 0.3, blue, pc, 0.3, 1.5, -0.2);
-    box(1.82, 0.3, 1.2, mat('#1a1a2a', 0.5), pc, 0, 0.62, 0.2); // black doors band
+    rbox(1.2, 0.08, 0.34, 0.04, mat('#22222c', 0.5), pc, 0, 1.5, -0.2); // light bar base
+    rbox(0.5, 0.16, 0.3, 0.07, red, pc, -0.3, 1.6, -0.2);
+    rbox(0.5, 0.16, 0.3, 0.07, blue, pc, 0.3, 1.6, -0.2);
+    rbox(1.83, 0.34, 1.5, 0.1, mat('#1a1a2a', 0.5), pc, 0, 0.66, 0.2); // black doors band
+    rbox(1.82, 0.08, 1.0, 0.04, mat('#1a1a2a', 0.5), pc, 0, 0.94, 1.35); // black hood stripe
     pc.visible = false;
     police.push({ car: pc, red, blue });
   }

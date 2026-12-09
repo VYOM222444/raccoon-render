@@ -21,13 +21,13 @@ export interface Look {
   lamp: number;
 }
 export const SUNSET: Look = {
-  hemiSky: '#ffd0b0', hemiGround: '#5a3a7a', hemi: 1.0, envKind: 'sunset', env: 1.0,
+  hemiSky: '#ffd8c4', hemiGround: '#34498a', hemi: 1.0, envKind: 'sunset', env: 1.0,
   key: 2.4, keyColor: '#ffb070', keyDir: SUN_DIR.clone().setY(0.45).normalize(),
-  fog: '#ffb48a', fogDensity: 0.0028, clear: '#ffb48a', tint: [1.02, 0.96, 0.96],
+  fog: '#d9a8b8', fogDensity: 0.0028, clear: '#d9a8b8', tint: [0.98, 0.97, 1.03],
   ink: 0.7, bloom: 0.4, bloomThreshold: 1.0,
-  grade: { exposure: 0.82, lift: 0.03, gain: 1.0, sat: 1.06, contrast: 1.08, liftTint: [1.0, 0.9, 1.1] },
+  grade: { exposure: 0.82, lift: 0.03, gain: 1.0, sat: 0.93, contrast: 1.1, liftTint: [0.9, 0.95, 1.15] },
   shadow: [0, 0, 6],
-  sky: { top: '#4a2a9a', horizon: '#ff9a4a', bottom: '#ffb48a', clouds: 0.5, cloudCol: '#ff8ac0', stars: 0, moon: 0, bands: 0 },
+  sky: { top: '#2f3aa6', horizon: '#ff9a5a', bottom: '#e0a8b8', clouds: 0.5, cloudCol: '#ff8ac0', stars: 0, moon: 0, bands: 0 },
   lamp: 1,
 };
 export const LOOKS: Record<Mode, Look> = { sunset: SUNSET };
