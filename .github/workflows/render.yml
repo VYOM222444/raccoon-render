@@ -1,4 +1,6 @@
 # Render the raccoon film on GitHub's machines (free minutes), so it costs no Claude limit.
+# Runs in the PUBLIC raccoon-render repo (unlimited minutes, 4-CPU machines); the private raccoon-short is the source:
+# change files there, then  bash tools/sync-render.sh <raccoon-render clone> "msg [render] name=vN".
 # Start it: GitHub app → Actions → Render → Run workflow, or push a commit whose message has [render] / [render-test].
 # Output: the finished MP4 (picture + voice + effects, -14 LUFS) as a download on the run page, and in the
 # `renders` branch (renders/<name>.mp4) so Claude can fetch it with git.
@@ -49,7 +51,8 @@ jobs:
             name="${name}-test"
             chunks='[{"i":0,"from":"0","to":"29"}]'
           else
-            chunks='[{"i":0,"from":"0","to":"299"},{"i":1,"from":"300","to":"599"},{"i":2,"from":"600","to":"899"},{"i":3,"from":"900","to":""}]'
+            # 13 parts of 100 frames (film = 1,202 frames); the last part runs to the end
+            chunks=$(python3 -c 'import json; n=13; print(json.dumps([{"i":i,"from":str(i*100),"to":(str(i*100+99) if i<n-1 else "")} for i in range(n)]))')
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "chunks=$chunks" >> "$GITHUB_OUTPUT"
@@ -82,7 +85,7 @@ jobs:
         run: |
           to="${{ matrix.chunk.to }}"
           nproc; free -g
-          node scripts/render.mjs --id Raccoon --name part${{ matrix.chunk.i }} --quality 0 --concurrency 2 \
+          node scripts/render.mjs --id Raccoon --name part${{ matrix.chunk.i }} --quality 0 --concurrency $(nproc) \
             --from ${{ matrix.chunk.from }} ${to:+--to $to} 2>&1 | tee logs/render.txt
       - name: Save the error log (render-logs branch)
         if: failure() || cancelled()
