@@ -14,7 +14,7 @@ import words from './words.json';
 import beats from './beats.json';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const D = 9 / 30; // a dissolve's length: 9 frames (mill round 94: the reference's are 5 to 9)
+const D = 6 / 30; // a dissolve's length: round 14, 6 frames (RicksClips r2: ~0.2 s)
 /** fov is vertical, in degrees. A 9x16 frame is 0.56 as wide as it is tall: line things up in depth, not side by side. */
 export interface Cam { pos: THREE.Vector3; tgt: THREE.Vector3; fov?: number; roll?: number }
 
@@ -418,7 +418,7 @@ function shots(L: Look): Shot[] {
     // long lens and a slow push for the step-off, shallow focus on the faces, no cut on the reveal before it lands)
     {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
-      id: 'she steps off the curb', a: C.then, b: W.right, look: L, hand: 0.4,
+      id: 'she steps off the curb', a: C.then, b: W.right, dissolve: true, look: L, hand: 0.4, // round 14: the chase dissolves into the slow moment
       cam: (t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) }),
       act: stopAct('shock', true),
     },

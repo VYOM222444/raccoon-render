@@ -301,7 +301,25 @@ export function buildWorld(scene: THREE.Scene): World {
   const walkers: THREE.Vector3[] = [];
   const signMats = signs.map(([txt, nc]) => neonSign(txt, nc, 6, 1.8));
   neon.push(...signMats);
-  const win = new THREE.MeshStandardMaterial({ color: '#ffd8a0', emissive: '#ffb870', emissiveIntensity: 0.8, roughness: 0.2 });
+  // round 13: the shop windows were flat glowing rectangles: a lit interior instead (shelves of goods, a counter,
+  // mullions, a glint), same warm glow
+  const shopTex = canvasTexture(512, 160, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 160);
+    g.addColorStop(0, '#ffe6b8'); g.addColorStop(1, '#f0b878');
+    c.fillStyle = g; c.fillRect(0, 0, 512, 160);
+    const goods = ['#e85a6a', '#4fb0e8', '#f4d04a', '#7ad07a', '#b07ae8', '#ff9a4a'];
+    for (const y of [34, 74]) {
+      c.fillStyle = '#9a6a48'; c.fillRect(0, y + 22, 512, 5); // shelf
+      for (let x = 8; x < 500; x += 22 + R() * 10) { c.fillStyle = goods[Math.floor(R() * goods.length)]; const h = 12 + R() * 10; c.fillRect(x, y + 22 - h, 14, h); }
+    }
+    c.fillStyle = '#b07a52'; c.fillRect(0, 120, 512, 40); // counter
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    c.beginPath(); c.moveTo(60, 160); c.lineTo(140, 0); c.lineTo(175, 0); c.lineTo(95, 160); c.fill(); // glint
+    c.fillStyle = '#3a2a30';
+    for (const x of [0, 168, 336, 506]) c.fillRect(x, 0, 6, 160); // mullions
+    c.fillRect(0, 0, 512, 6); c.fillRect(0, 154, 512, 6);
+  });
+  const win = new THREE.MeshStandardMaterial({ color: '#ffffff', map: shopTex, emissive: '#ffffff', emissiveMap: shopTex, emissiveIntensity: 0.55, roughness: 0.2 });
   // round 5: facade detail (v2: shops were flat single-colour slabs; RicksClips sets are dense with texture and props).
   // A white tile tinted by each shop's pastel: stucco speckle, a framed window with a sill and a shade, a floor band,
   // pilasters. UVs are metres (boxUVs), so one tile = 4 m x 3.2 m.
