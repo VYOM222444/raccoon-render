@@ -190,6 +190,8 @@ export interface World {
   bank: THREE.Group;
   alarm: THREE.MeshStandardMaterial;
   alarmLight: THREE.PointLight;
+  /** round 8: mom's paper lunch bag with a note (world space), the "lunch" word prop */
+  lunch: THREE.Group;
   /** four cash bags (in the car's space): hidden until the heist */
   bags: THREE.Group[];
   /** redraw the heat meter: n stars lit, flash 0..1 */
@@ -262,7 +264,8 @@ export function buildWorld(scene: THREE.Scene): World {
     c.fillText('NEVER STOP', 256, 300);
   });
   mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), dark, rule, 0, 0.1, 0, false); // the clip's stem
-  const card = mesh(new THREE.PlaneGeometry(0.36, 0.28), new THREE.MeshStandardMaterial({ map: ruleTex, roughness: 0.7, side: THREE.DoubleSide }), rule, 0, 0.32, 0.01, false);
+  const card = mesh(new THREE.PlaneGeometry(0.36, 0.28), new THREE.MeshStandardMaterial({ map: ruleTex, roughness: 0.7 }), rule, 0, 0.32, 0.01, false);
+  mesh(new THREE.PlaneGeometry(0.36, 0.28), mat('#f4ecdc', 0.7), rule, 0, 0.32, 0.0, false).rotation.y = Math.PI; // round 12: a plain back (the text read mirrored from behind)
   card.rotation.y = 0.3;
 
   // ---------------- the street (scrolls): road, sidewalks, palms, shops with neon. Five IDENTICAL blocks (each one
@@ -428,6 +431,25 @@ export function buildWorld(scene: THREE.Scene): World {
     g.visible = false;
     bags.push(g);
   }
+  // round 8: mom's lunch bag, a brown paper bag with a heart note taped on (the "lunch" word prop)
+  const lunch = new THREE.Group();
+  root.add(lunch);
+  const paper = mat('#c9955a', 0.95);
+  box(0.26, 0.3, 0.16, paper, lunch, 0, 0, 0);
+  box(0.26, 0.06, 0.04, paper, lunch, 0, 0.17, 0).rotation.x = 0.4; // the folded top
+  const noteTex = canvasTexture(256, 200, (c) => {
+    c.fillStyle = '#fff6c8';
+    c.fillRect(0, 0, 256, 200);
+    c.fillStyle = '#e8304a';
+    c.textAlign = 'center';
+    c.font = '900 58px Fredoka, Inter';
+    c.fillText('LUNCH', 128, 82);
+    c.font = '900 72px Fredoka, Inter';
+    c.fillText('\u2665', 128, 168);
+  });
+  mesh(new THREE.PlaneGeometry(0.2, 0.16), new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.7 }), lunch, 0, 0.01, 0.085, false);
+  lunch.scale.setScalar(0.8);
+  lunch.visible = false;
   // the heat meter: our own gauge on the dash (5 stars that light up), facing the driver and tilted up
   const heatCv = document.createElement('canvas');
   heatCv.width = 1024;
@@ -546,5 +568,5 @@ export function buildWorld(scene: THREE.Scene): World {
   const sun = mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe0a0').multiplyScalar(2.2), fog: false }), root, 0, 0, 0, false);
   sun.position.copy(SUN_DIR.clone().multiplyScalar(420));
   sun.castShadow = false;
-  return { street, neon, rule, wheel, traffic, walkers, car, bank, alarm, alarmLight, bags, drawHeat, cap, police, heli, rotor, beam, spot };
+  return { street, neon, rule, wheel, traffic, walkers, car, bank, alarm, alarmLight, bags, lunch, drawHeat, cap, police, heli, rotor, beam, spot };
 }

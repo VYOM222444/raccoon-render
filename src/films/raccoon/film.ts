@@ -33,6 +33,7 @@ export interface Shot {
   grade?: (t: number) => Partial<Grade>; // on top of the look's grade
   aperture?: number; // depth of field (0, the default, is off); the focus is where the camera aims
   hand?: number; // the handheld wobble's strength (1 = default, 0 = locked off)
+  time?: (t: number) => number; // round 7: show the world at another moment (a flash-forward in the hook)
   focus?: (t: number) => number; // a focus distance override, metres
   part?: (t: number) => Shot; // set by join(): the part on screen at t, for its look, action, lens and handheld
   mix?: (t: number) => { A: Shot; B: Shot; k: number } | null; // set by join(): inside the move, both parts and how far along
@@ -187,6 +188,7 @@ const C = {
   by: beat(W.by), heli: beat(W.heli), hundred: beat(W.hundred), then: beat(W.then),
 };
 export const DURATION = W.end;
+const FLASH = 0.4; // round 7: the flash-forward's length
 
 /** Lip sync on the words (mill's viseme): a new mouth shape every 2 frames inside a word (1 closed smile, 2 small open,
  *  3 teeth, 4 "O"), a closed smile between. Only for a character saying the words; a narrator off screen needs none. */
@@ -220,6 +222,13 @@ export function dist(t: number) {
   const i0 = Math.floor(i);
   return lerp(DIST[i0], DIST[Math.min(DIST.length - 1, i0 + 1)], i - i0);
 }
+/** Round 10: the cast lurch with the car: pushed back when he floors it, thrown forward when he brakes for mom
+ *  (ref: characters act; ours sat still through a 0 → 32 m/s launch and a hard stop). Metres, +z = forward. */
+function jolt(t: number) {
+  const a = (speed(t + 0.06) - speed(t - 0.06)) / 0.12; // m/s^2
+  const z = Math.max(-0.12, Math.min(0.16, -a * 0.0035));
+  return V(0, -Math.abs(z) * 0.4, z);
+}
 export const CARD_TIMES: CardTimes = { q: W.so, a: W.a, b: W.b, c: W.c, comment: W.comment };
 
 const HEAD = DRIVER_HEAD;
@@ -238,19 +247,25 @@ function crewDive(i: number, t: number) {
 /** The shot list: 17 shots, every time from the words (W), joined camera moves where the place stays the same. */
 function shots(L: Look): Shot[] {
   const driver = (face: Pose['face'], extra: Partial<Pose> = {}) => (t: number, f: Film) =>
-    f.put('rocky', DRIVER, { face, arms: 'wheel', turn: 0.25, talk: mouth(t), ...extra });
+    f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: mouth(t), ...extra });
   const crew = (talker: number) => (t: number, f: Film) => {
     for (let i = 0; i < 4; i++)
-      f.put(CREWS[i], crewSeat(i), { face: i === talker && mouth(t) > 1 ? 'smug' : 'laugh', arms: i % 2 ? 'up' : 'down', talk: i === talker ? mouth(t) : 1, bob: 6 * Math.sin(t * 14 + i) });
+      f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: i === talker && mouth(t) > 1 ? 'smug' : 'laugh', arms: i % 2 ? 'up' : 'down', talk: i === talker ? mouth(t) : 1, bob: 6 * Math.sin(t * 14 + i) });
   };
   /** Stopped in front of mom (round 1, script B): him, the crew and the bags, the heat still on, mom in the road. */
   const stopAct = (face: Pose['face'], glasses: boolean, talk?: number) => (t: number, f: Film) => {
-    f.put('rocky', DRIVER, { face, arms: 'wheel', turn: 0.25, talk: talk ?? Math.min(mouth(t), 2), glasses });
-    for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'shock', arms: 'down', bob: 2 * Math.sin(t * 6 + i) }); // no laughing now
+    f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: talk ?? Math.min(mouth(t), 2), glasses });
+    for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: 'shock', arms: 'down', bob: 2 * Math.sin(t * 6 + i) }); // no laughing now
     f.world.bags.forEach((g, i) => { g.visible = true; g.position.set(CREW_X[i], 0.62, BACK.z + 0.25); });
     f.heat(5, Math.sin(t * Math.PI * 6) > 0 ? 1 : 0);
     f.chase(t);
     f.put('mom', momAt(t), { face: 'laugh', arms: t < W.my ? 'bagwave' : 'bags', wave: t * 1.8 });
+    if (t >= W.she1 - 0.05) {
+      // round 8: from "She walked six blocks to bring me lunch" she holds the lunch bag up in front of her
+      f.world.lunch.visible = true;
+      f.world.lunch.position.copy(momAt(t).add(V(0.0, 0.4 + 0.02 * Math.sin(t * 5), 0.3)));
+      f.world.lunch.rotation.set(0, 0, 0.08 * Math.sin(t * 3));
+    }
   };
   const chaseAct = (t: number, f: Film) => {
     driver('determined')(t, f);
@@ -262,8 +277,15 @@ function shots(L: Look): Shot[] {
   const S: Shot[] = [
     {
       // HOOK 1: his sunglasses, close, as he starts the claim
-      id: 'hook: the shades', a: W.open, b: W.getaway, look: L, hand: 0.8,
-      cam: (t) => ({ pos: drift(move(t, W.open, W.getaway, V(0.2, 1.52, 1.0), V(0.28, 1.48, 0.8)), t), tgt: HEAD.clone().add(V(-0.04, 0.02, 0)), fov: 26 }),
+      // round 7: the hook opens on a flash of the climax (RicksClips r4: the payoff first, 7 shots in 3 s): mom in
+      // the road in front of the orange car, 0.4 s, before the story starts
+      id: 'hook: flash of mom', a: W.open, b: FLASH, look: L, hand: 1.2, time: (t) => W.she1 + 0.3 + t * 0.5,
+      cam: (t) => ({ pos: drift(V(0.25, 0.6, 9.6 - 1.5 * (t - W.she1)), t), tgt: V(0.6, 0.95, 3.0), fov: 40 }), // t is already the remapped time
+      act: stopAct('worried', false, 1),
+    },
+    {
+      id: 'hook: the shades', a: FLASH, b: W.getaway, look: L, hand: 0.8,
+      cam: (t) => ({ pos: drift(move(t, FLASH, W.getaway, V(0.2, 1.52, 1.0), V(0.28, 1.48, 0.8)), t), tgt: HEAD.clone().add(V(-0.04, 0.02, 0)), fov: 26 }),
       act: driver('smug'),
     },
     {
@@ -275,7 +297,7 @@ function shots(L: Look): Shot[] {
     {
       // HOOK 3: "forty bank jobs": cash bags drop into the back seat, seen from above
       id: 'hook: the cash', a: W.bank, b: W.one, look: L, hand: 0.8,
-      cam: (t) => ({ pos: drift(move(t, W.bank, W.one, V(-1.9, 2.0, BACK.z + 0.3), V(-1.6, 1.9, BACK.z + 0.2)), t), tgt: V(0, 0.7, BACK.z), fov: lerp(42, 36, remap(t, W.bank, W.one)) }), // round 1: lower, side-on, the $ faces us
+      cam: (t) => ({ pos: drift(move(t, W.bank, W.one, V(-2.7, 2.3, BACK.z + 0.7), V(-2.35, 2.15, BACK.z + 0.55)), t), tgt: V(0, 0.8, BACK.z + 0.1), fov: 38 }), // round 11: pulled back, all four bags read as money // round 1: lower, side-on, the $ faces us
       act: (t, f) => {
         driver('smug')(t, f);
         f.world.bags.forEach((g, i) => {
@@ -714,6 +736,7 @@ export class Film {
   }
 
   private renderShot(shot: Shot, t: number, weight: number) {
+    if (shot.time) t = shot.time(t); // round 7: flash-forward
     // a thumbnail can set its own fixed camera (Film.tsx's `thumbCam` prop); unset for the film
     const tc = (globalThis as { __thumbCam?: { pos: number[]; tgt: number[]; fov: number } | null }).__thumbCam;
     // a joined shot: the part on screen for the action, lens and handheld; inside the move, the two looks blended
@@ -734,6 +757,7 @@ export class Film {
     w.bank.visible = false;
     w.alarmLight.intensity = 0;
     w.cap.visible = false;
+    w.lunch.visible = false;
     for (const g of w.bags) g.visible = false;
     for (const pc of w.police) pc.car.visible = false;
     w.heli.visible = w.beam.visible = w.spot.visible = false;
