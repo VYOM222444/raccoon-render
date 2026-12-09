@@ -255,6 +255,14 @@ function shots(L: Look): Shot[] {
   /** Stopped in front of mom (round 1, script B): him, the crew and the bags, the heat still on, mom in the road. */
   const stopAct = (face: Pose['face'], glasses: boolean, talk?: number) => (t: number, f: Film) => {
     f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: talk ?? Math.min(mouth(t), 2), glasses });
+    if (t >= W.she2 - 0.05) {
+      // round 17: from "She thinks I deliver pizza" on, he wears the SLICE EXPRESS cap
+      const c = f.world.cap;
+      c.visible = true;
+      c.position.copy(DRIVER_HEAD).add(V(0, 0.17, 0.06)).add(jolt(t));
+      c.rotation.set(0.3, Math.PI, 0);
+      c.scale.setScalar(1.15);
+    }
     for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: 'shock', arms: 'down', bob: 2 * Math.sin(t * 6 + i) }); // no laughing now
     f.world.bags.forEach((g, i) => { g.visible = true; g.position.set(CREW_X[i], 0.62, BACK.z + 0.25); });
     f.heat(5, Math.sin(t * Math.PI * 6) > 0 ? 1 : 0);
@@ -332,7 +340,7 @@ function shots(L: Look): Shot[] {
     },
     {
       id: 'crew laughs: a tyre', a: W.tire, b: W.dont2, look: L, hand: 1.2,
-      cam: (t) => ({ pos: drift(move(t, W.tire, W.dont2, V(0.25, 1.74, 0.28), V(0.12, 1.7, 0.1)), t), tgt: V(0, 1.12, BACK.z), fov: 62 }),
+      cam: (t) => ({ pos: drift(move(t, W.tire, W.dont2, V(2.3, 1.15, -0.7), V(2.05, 1.2, -0.95)), t), tgt: V(-0.1, 1.15, BACK.z), fov: 46 }), // round 16: a new angle (was the same framing as the first crew shot)
       act: crew(2),
     },
     {
@@ -451,21 +459,22 @@ function shots(L: Look): Shot[] {
     },
     {
       // "She thinks I deliver pizza.": the SLICE EXPRESS cap on the dash, him behind it
-      id: 'the pizza cap', a: W.she2, b: W.rule, look: L, hand: 0.6,
-      cam: (t) => ({ pos: drift(move(t, W.she2, W.rule, V(-0.2, 1.5, -0.6), V(-0.28, 1.42, -0.35)), t), tgt: V(-0.5, 1.02, 0.38), fov: 44 }),
-      act: (t, f) => { stopAct('worried', false, 1)(t, f); f.world.cap.visible = true; },
+      id: 'the pizza cap', a: W.she2, b: W.rule, look: L, hand: 0.5,
+      // round 17: he's wearing the SLICE EXPRESS cap, his cover story, in a close-up (was a cap on the dash with clutter)
+      cam: (t) => ({ pos: drift(move(t, W.she2, W.rule, V(0.3, 1.62, 1.75), V(0.34, 1.6, 1.4)), t), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 }),
+      act: stopAct('worried', false, 1),
     },
     {
       // "Rule number one: never stop.": the RULE #1 card swinging on the mirror, his face soft behind it
       id: 'rule #1', a: W.rule, b: W.so, look: L, hand: 0.5, aperture: 0.6,
       cam: (t) => ({ pos: drift(move(t, W.rule, W.so, V(-0.42, 1.56, 2.5), V(-0.42, 1.54, 2.05)), t), tgt: V(-0.4, 1.52, 0.49), fov: 30 }),
-      act: (t, f) => { stopAct('worried', false, 1)(t, f); f.world.cap.visible = true; },
+      act: stopAct('worried', false, 1),
     },
     // ---- the question, split into quick shots (v1: one 8 s still shot; ref median shot 1.5 s)
     {
       id: 'what would you do', a: W.so, b: W.a, look: L, hand: 0.6,
       cam: (t) => ({ pos: drift(move(t, W.so, W.a, V(-0.1, 2.0, 3.0), V(-0.1, 1.9, 2.5)), t), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 }),
-      act: (t, f) => { stopAct('worried', false, 1)(t, f); f.world.cap.visible = true; },
+      act: stopAct('worried', false, 1),
     },
     {
       // "A, stop for her.": from behind the car, her in the headlights
@@ -757,6 +766,7 @@ export class Film {
     w.bank.visible = false;
     w.alarmLight.intensity = 0;
     w.cap.visible = false;
+    w.cap.position.set(-0.5, 1.0, 0.38); w.cap.rotation.set(0, -0.5, 0); w.cap.scale.setScalar(1);
     w.lunch.visible = false;
     for (const g of w.bags) g.visible = false;
     for (const pc of w.police) pc.car.visible = false;

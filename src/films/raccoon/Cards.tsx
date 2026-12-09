@@ -36,7 +36,7 @@ export function cards(T: CardTimes) {
         <Card letter="B" text="Swerve, keep going" color="#1fb5a8" top={660} scale={pop(t, T.b)} />
         <Card letter="C" text={"Make her crew"} color="#ff4f8a" top={840} scale={pop(t, T.c)} />
         {pop(t, T.comment) > 0 ? (
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 1030, textAlign: 'center', transform: `scale(${pop(t, T.comment)})`, fontFamily: 'Fredoka', fontWeight: 700, fontSize: 76, color: '#fff', WebkitTextStroke: '11px #17121a', paintOrder: 'stroke fill' }}>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 205, textAlign: 'center', transform: `scale(${pop(t, T.comment)})`, fontFamily: 'Fredoka', fontWeight: 700, fontSize: 70, color: '#fff', WebkitTextStroke: '11px #17121a', paintOrder: 'stroke fill' }}>
             Comment A, B or C ↓
           </div>
         ) : null}
