@@ -397,7 +397,7 @@ function shots(L: Look): Shot[] {
     {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
       id: 'she steps off the curb', a: C.then, b: W.right, look: L, hand: 0.4,
-      cam: (t) => ({ pos: drift(V(3.6, 0.85, 10.5), t, 0.5), tgt: momAt(t).add(V(0, 0.8, 0)).lerp(V(0.3, 0.9, 1.5), 0.45), fov: lerp(52, 36, easeInOutSine(remap(t, C.then, W.right))) }),
+      cam: (t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) }),
       act: stopAct('shock', true),
     },
     {
@@ -750,7 +750,7 @@ export class Film {
       p0.z += w.street.position.z;
       // round 1: nobody stands next to mom (a passer-by in shades read as the driver)
       const nearMom = t >= C.then - 0.1 && p0.distanceTo(momAt(t)) < 3;
-      if (nearMom || Math.abs(p0.z - cz) < 1.5 || p0.z < -120 || p0.z > 120) {
+      if (nearMom || Math.abs(p0.z - cz) < 1.5 || p0.distanceTo(this.core.camera.position) < 5 || p0.z < -120 || p0.z > 120) {
         a.hide();
         continue;
       }
