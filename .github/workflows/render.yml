@@ -1,0 +1,142 @@
+# Render the raccoon film on GitHub's machines (free minutes), so it costs no Claude limit.
+# Start it: GitHub app → Actions → Render → Run workflow, or push a commit whose message has [render] / [render-test].
+# Output: the finished MP4 (picture + voice + effects, -14 LUFS) as a download on the run page, and in the
+# `renders` branch (renders/<name>.mp4) so Claude can fetch it with git.
+name: Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Version name (v1, v2, ...)
+        default: v1
+      test:
+        description: Test only (first second)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[render')
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.p.outputs.chunks }}
+      name: ${{ steps.p.outputs.name }}
+    steps:
+      - id: p
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          IN_NAME: ${{ inputs.name }}
+          IN_TEST: ${{ inputs.test }}
+        run: |
+          name="${IN_NAME:-v1}"
+          test="$IN_TEST"
+          if [ "${{ github.event_name }}" = push ]; then
+            n=$(printf '%s' "$MSG" | grep -o 'name=[A-Za-z0-9_-]*' | head -1 | cut -d= -f2)
+            name="${n:-v1}"
+            case "$MSG" in *"[render-test]"*) test=true ;; *) test=false ;; esac
+          fi
+          if [ "$test" = true ]; then
+            name="${name}-test"
+            chunks='[{"i":0,"from":"0","to":"29"}]'
+          else
+            chunks='[{"i":0,"from":"0","to":"299"},{"i":1,"from":"300","to":"599"},{"i":2,"from":"600","to":"899"},{"i":3,"from":"900","to":""}]'
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "chunks=$chunks" >> "$GITHUB_OUTPUT"
+          echo "Rendering $name: $chunks"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: mkdir -p logs && npm ci --no-audit --no-fund 2>&1 | tee logs/npm.txt
+      - name: Browser (Playwright's headless shell, as in the Claude workspace)
+        run: |
+          npx -y playwright@1 install --with-deps chromium-headless-shell 2>&1 | tail -3 | tee logs/browser.txt
+          echo "RBROWSER=$(find ~/.cache/ms-playwright -name chrome-headless-shell -type f | head -1)" >> "$GITHUB_ENV"
+      - name: Render frames ${{ matrix.chunk.from }}-${{ matrix.chunk.to }}
+        timeout-minutes: 30
+        env:
+          RGL: swangle
+          RLOG: verbose
+        run: |
+          to="${{ matrix.chunk.to }}"
+          nproc; free -g
+          node scripts/render.mjs --id Raccoon --name part${{ matrix.chunk.i }} --quality 0 --concurrency 2 \
+            --from ${{ matrix.chunk.from }} ${to:+--to $to} 2>&1 | tee logs/render.txt
+      - name: Save the error log (render-logs branch)
+        if: failure() || cancelled()
+        run: bash .github/save-log.sh "render-part${{ matrix.chunk.i }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part${{ matrix.chunk.i }}
+          path: out/raccoon/part${{ matrix.chunk.i }}.mp4
+          retention-days: 3
+
+  mix:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: ffmpeg 7 (+ ffprobe)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q imageio-ffmpeg
+          mkdir -p ~/bin
+          ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" ~/bin/ffmpeg
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Join parts and mix
+        run: |
+          mkdir -p out/raccoon logs
+          exec > >(tee logs/mix.txt) 2>&1
+          ls parts/part*.mp4 | sort -V | sed "s|^|file '$PWD/|; s|$|'|" > parts/list.txt
+          ffmpeg -hide_banner -v error -y -f concat -safe 0 -i parts/list.txt -c copy out/raccoon/picture.mp4
+          python3 -I scripts/mix.py --film raccoon out/raccoon/picture.mp4 "out/raccoon/${{ needs.plan.outputs.name }}.mp4"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "out/raccoon/${{ needs.plan.outputs.name }}.mp4"
+      - name: Save the error log (render-logs branch)
+        if: failure()
+        run: bash .github/save-log.sh mix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raccoon-${{ needs.plan.outputs.name }}
+          path: out/raccoon/${{ needs.plan.outputs.name }}.mp4
+          retention-days: 30
+      - name: Save to the renders branch
+        run: |
+          f="out/raccoon/${{ needs.plan.outputs.name }}.mp4"
+          cp "$f" /tmp/out.mp4
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          if git fetch -q --depth 1 origin renders; then
+            git checkout -q -B renders origin/renders
+          else
+            git checkout -q --orphan renders && git rm -rq --cached .
+          fi
+          mkdir -p renders && cp /tmp/out.mp4 "renders/${{ needs.plan.outputs.name }}.mp4"
+          git add "renders/${{ needs.plan.outputs.name }}.mp4"
+          git commit -qm "render ${{ needs.plan.outputs.name }} from ${GITHUB_SHA::7}"
+          git push -q origin HEAD:renders
