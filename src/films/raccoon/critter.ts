@@ -455,14 +455,14 @@ export class Critter {
           c.beginPath();
           c.moveTo(lx - 22, 396);
           c.quadraticCurveTo(lx, 380, lx + 22, 396);
-          c.strokeStyle = '#ffffff';
+          c.strokeStyle = '#e9e5e2';
           c.lineWidth = 8;
           c.stroke();
           continue;
         }
         c.beginPath();
         c.ellipse(lx, 394, shock ? 30 : 24, shock ? 34 : 26, 0, 0, Math.PI * 2);
-        c.fillStyle = '#ffffff';
+        c.fillStyle = '#e9e5e2'; // round 4: pure white bloomed into a glare in close-ups
         c.fill();
         c.beginPath();
         c.ellipse(lx + (p.look ?? 0) * 8, 398, shock ? 9 : 12, shock ? 10 : 14, 0, 0, Math.PI * 2);

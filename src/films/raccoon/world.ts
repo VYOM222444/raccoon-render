@@ -299,6 +299,33 @@ export function buildWorld(scene: THREE.Scene): World {
   const signMats = signs.map(([txt, nc]) => neonSign(txt, nc, 6, 1.8));
   neon.push(...signMats);
   const win = new THREE.MeshStandardMaterial({ color: '#ffd8a0', emissive: '#ffb870', emissiveIntensity: 0.8, roughness: 0.2 });
+  // round 5: facade detail (v2: shops were flat single-colour slabs; RicksClips sets are dense with texture and props).
+  // A white tile tinted by each shop's pastel: stucco speckle, a framed window with a sill and a shade, a floor band,
+  // pilasters. UVs are metres (boxUVs), so one tile = 4 m x 3.2 m.
+  const facadeTex = canvasTexture(256, 205, (c) => {
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, 256, 205);
+    for (let i = 0; i < 900; i++) {
+      c.fillStyle = `rgba(0,0,0,${0.03 + R() * 0.05})`;
+      c.fillRect(R() * 256, R() * 205, 2, 2);
+    }
+    c.fillStyle = 'rgba(0,0,0,0.16)';
+    c.fillRect(0, 190, 256, 15); // floor band
+    c.fillRect(0, 0, 10, 205);
+    c.fillRect(246, 0, 10, 205); // pilasters
+    c.fillStyle = '#f6f2ec';
+    c.fillRect(70, 38, 116, 104); // window frame
+    c.fillStyle = '#34406e';
+    c.fillRect(80, 48, 96, 84); // glass
+    c.fillStyle = 'rgba(255,255,255,0.22)';
+    c.beginPath(); c.moveTo(84, 128); c.lineTo(120, 52); c.lineTo(136, 52); c.lineTo(100, 128); c.fill(); // glint
+    c.fillStyle = '#f6f2ec';
+    c.fillRect(126, 48, 5, 84); // mullion
+    c.fillRect(62, 140, 132, 10); // sill
+    c.fillStyle = 'rgba(0,0,0,0.25)';
+    c.fillRect(80, 48, 96, 20); // shade half down
+  }, [0.25, 1 / 3.2]);
+  facadeTex.wrapS = facadeTex.wrapT = THREE.RepeatWrapping;
   for (let b = 0; b < 5; b++) {
     const z0 = 2 * BLOCK + 20 - b * BLOCK;
     const r = rng(900); // the same layout every block
@@ -309,7 +336,7 @@ export function buildWorld(scene: THREE.Scene): World {
         const w = 10 + r() * 2;
         const h = 5 + r() * 5;
         const col = pastel[Math.floor(r() * pastel.length)];
-        const shop = box(8, h, w, mat(col, 0.8), street, sx * 16, h / 2, z - w / 2);
+        const shop = box(8, h, w, new THREE.MeshStandardMaterial({ color: col, roughness: 0.8, map: facadeTex }), street, sx * 16, h / 2, z - w / 2);
         shop.castShadow = false;
         const wm = mesh(new THREE.PlaneGeometry(w * 0.7, 2.0), win, street, sx * 11.98, 1.6, z - w / 2, false);
         wm.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
@@ -370,7 +397,8 @@ export function buildWorld(scene: THREE.Scene): World {
   bank.visible = false;
 
   // ---------------- props in the car: cash bags on the back seat, the heat meter on the dash, the pizza cap
-  const bagM = mat('#c8a46a', 0.9);
+  const bagM = mat('#e6d6b2', 0.9); // round 6: pale canvas, not onion-brown
+  const billM = mat('#4fb86a', 0.6);
   const dollarTex = canvasTexture(256, 256, (c) => {
     c.clearRect(0, 0, 256, 256);
     c.fillStyle = '#1f6a2a';
@@ -385,9 +413,13 @@ export function buildWorld(scene: THREE.Scene): World {
     const g = new THREE.Group();
     car.add(g);
     const sack = mesh(new THREE.SphereGeometry(0.22, 16, 12), bagM, g, 0, 0.2, 0);
-    sack.scale.set(1, 1.1, 0.9);
+    sack.scale.set(1.15, 0.95, 0.95); // squat sack
     mesh(new THREE.CylinderGeometry(0.035, 0.06, 0.1, 8), bagM, g, 0, 0.46, 0); // a tied neck (round 1: the cone read as an onion)
-    mesh(new THREE.ConeGeometry(0.09, 0.08, 8), bagM, g, 0, 0.53, 0).rotation.x = Math.PI; // the gathered top, flaring out
+    // round 6: cash bills fanning out of the neck instead of the flared top (the bags still read as onions in v2 at 1.7 s)
+    for (const [bx, rz] of [[-0.045, 0.35], [0, 0], [0.045, -0.35]] as [number, number][]) {
+      const bill = box(0.11, 0.16, 0.015, billM, g, bx, 0.56, 0);
+      bill.rotation.z = rz;
+    }
     mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 12), mat('#7a4a2a', 0.8), g, 0, 0.42, 0).rotation.x = Math.PI / 2;
     const d = mesh(new THREE.PlaneGeometry(0.3, 0.3), dollarM, g, 0, 0.3, 0.19, false); // round 1: higher, clear of the seat back
     d.renderOrder = 2;

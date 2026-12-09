@@ -23,7 +23,7 @@ export interface Look {
 export const SUNSET: Look = {
   hemiSky: '#ffd8c4', hemiGround: '#34498a', hemi: 1.0, envKind: 'sunset', env: 1.0,
   key: 2.4, keyColor: '#ffb070', keyDir: SUN_DIR.clone().setY(0.45).normalize(),
-  fog: '#d9a8b8', fogDensity: 0.0028, clear: '#d9a8b8', tint: [0.98, 0.97, 1.03],
+  fog: '#d9a8b8', fogDensity: 0.0028, clear: '#d9a8b8', tint: [0.96, 0.97, 1.06],
   ink: 0.7, bloom: 0.4, bloomThreshold: 1.0,
   grade: { exposure: 0.82, lift: 0.03, gain: 1.0, sat: 0.93, contrast: 1.1, liftTint: [0.9, 0.95, 1.15] },
   shadow: [0, 0, 6],
@@ -31,7 +31,7 @@ export const SUNSET: Look = {
   lamp: 1,
 };
 export const LOOKS: Record<Mode, Look> = { sunset: SUNSET };
-export const TRIM: Record<Mode, Partial<Grade>> = { sunset: { exposure: 1, gamma: 1, lift: 1, contrast: 1, sat: 1 } };
+export const TRIM: Record<Mode, Partial<Grade>> = { sunset: { exposure: 1, gamma: 1.3, lift: 1, contrast: 1, sat: 1.12 } }; // round 2: sat 0.364→~0.41, bright 0.50→~0.45
 
 export function skyLight(renderer: THREE.WebGLRenderer) {
   const s = new THREE.Scene();
