@@ -501,6 +501,7 @@ function shots(L: Look): Shot[] {
       act: stopAct('worried', false, 1),
     },
   ];
+  joinAt(S, 'C: the crew', W.comment, 1.0); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
   return S;
 }
 /** Mom (round 1, script B): on the right-hand kerb as the car brakes, then she steps off it into his lane, slowly
