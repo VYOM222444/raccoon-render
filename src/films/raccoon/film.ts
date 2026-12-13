@@ -141,6 +141,10 @@ const W = {
   one: at('one'),
   never: at('never'),
   crew: at('The'),
+  laughed: at('laughed'),
+  jumps: at('jumps'),
+  pops: at('pops'),
+  swerve: at('swerve'),
   dontStop: at("Don't"),
   tire: at('What', 1),
   dont2: at("Don't", 1),
@@ -244,17 +248,55 @@ function crewDive(i: number, t: number) {
   return { p, k };
 }
 
+
+/** Round 19 (14 Dec): the cast act out each line (ref, all 6 reels: characters do what the line says, faces change;
+ *  ours sat still while the narrator talked). on(t, a, b) is 0 outside [a, b], easing to 1 inside over `ramp` s. */
+function on(t: number, a: number, b: number, ramp = 0.12) {
+  return easeInOutSine(Math.max(0, Math.min(1, (t - a) / ramp, (b - t) / ramp)));
+}
+/** The driver's acting on top of his shot's pose: slams "never stop", shakes his head on "Don't. Stop.", leans into
+ *  "floor it", hands off the wheel on "Right in front of me", yanks the wheel on "swerve", points at us on "Comment". */
+function driverActs(t: number): Partial<Pose> {
+  const o: Partial<Pose> = {};
+  const nv = on(t, W.never - 0.05, W.crew - 0.1);
+  const shake = on(t, W.dontStop, W.tire - 0.1) + on(t, W.dont2, W.today - 0.1);
+  const fl = on(t, W.floor - 0.05, W.floor + 0.9);
+  const rt = on(t, W.right - 0.05, W.two2 - 0.1);
+  const sw = on(t, W.swerve - 0.1, W.c - 0.1);
+  o.lean = -0.1 * nv + 0.16 * fl - 0.14 * rt + 0.18 * sw * Math.sin((t - W.swerve) * 7);
+  o.tilt = 0.16 * shake * Math.sin((t - W.dontStop) * 16) - 0.08 * nv;
+  if (rt > 0.5) o.arms = 'up';
+  if (sw > 0.5) o.turn = -0.55;
+  if (t >= W.comment - 0.05) { o.arms = 'point'; o.turn = 0; }
+  return o;
+}
+/** The crew's acting: rock with laughter on "The crew laughed", the talker points at the driver and hops on "jumps",
+ *  everyone jumps on "pops", arms up in shock on "Right in front of me", waving at mom on "C, ... the crew". */
+function crewActs(i: number, talker: number, t: number): Partial<Pose> {
+  const o: Partial<Pose> = {};
+  const laugh = on(t, W.laughed - 0.1, W.jumps - 0.4);
+  o.lean = 0.14 * laugh * Math.sin(t * 11 + i * 1.3);
+  const jp = on(t, W.jumps - 0.02, W.jumps + 0.35, 0.1);
+  const pp = on(t, W.pops - 0.02, W.pops + 0.4, 0.1);
+  o.bob = -55 * (i === talker ? jp : 0) - 45 * pp;
+  if (i === talker && t > W.laughed + 0.3 && t < W.dont2) { o.arms = 'point'; o.lean = (o.lean ?? 0) - 0.1; }
+  if (pp > 0.3) o.arms = 'up';
+  return o;
+}
+
 /** The shot list: 17 shots, every time from the words (W), joined camera moves where the place stays the same. */
 function shots(L: Look): Shot[] {
   const driver = (face: Pose['face'], extra: Partial<Pose> = {}) => (t: number, f: Film) =>
-    f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: mouth(t), ...extra });
+    f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: mouth(t), ...extra, ...driverActs(t) });
   const crew = (talker: number) => (t: number, f: Film) => {
-    for (let i = 0; i < 4; i++)
-      f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: i === talker && mouth(t) > 1 ? 'smug' : 'laugh', arms: i % 2 ? 'up' : 'down', talk: i === talker ? mouth(t) : 1, bob: 6 * Math.sin(t * 14 + i) });
+    for (let i = 0; i < 4; i++) {
+      const a = crewActs(i, talker, t);
+      f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: i === talker && mouth(t) > 1 ? 'smug' : 'laugh', arms: i % 2 ? 'up' : 'down', talk: i === talker ? mouth(t) : 1, ...a, bob: 6 * Math.sin(t * 14 + i) + (a.bob ?? 0) });
+    }
   };
   /** Stopped in front of mom (round 1, script B): him, the crew and the bags, the heat still on, mom in the road. */
   const stopAct = (face: Pose['face'], glasses: boolean, talk?: number) => (t: number, f: Film) => {
-    f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: talk ?? Math.min(mouth(t), 2), glasses });
+    f.put('rocky', DRIVER.clone().add(jolt(t)), { face, arms: 'wheel', turn: 0.25, talk: talk ?? Math.min(mouth(t), 2), glasses, ...driverActs(t) });
     if (t >= W.she2 - 0.05) {
       // round 17: from "She thinks I deliver pizza" on, he wears the SLICE EXPRESS cap
       const c = f.world.cap;
@@ -263,11 +305,12 @@ function shots(L: Look): Shot[] {
       c.rotation.set(0.3, Math.PI, 0);
       c.scale.setScalar(1.15);
     }
-    for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: 'shock', arms: 'down', bob: 2 * Math.sin(t * 6 + i) }); // no laughing now
+    for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i).add(jolt(t)), { face: 'shock', arms: on(t, W.right - 0.05, W.my) > 0.5 ? 'up' : 'down', bob: 2 * Math.sin(t * 6 + i), lean: -0.12 * on(t, W.right - 0.05, W.my) }); // no laughing now; round 19: arms up as they stop
     f.world.bags.forEach((g, i) => { g.visible = true; g.position.set(CREW_X[i], 0.62, BACK.z + 0.25); });
     f.heat(5, Math.sin(t * Math.PI * 6) > 0 ? 1 : 0);
     f.chase(t);
-    f.put('mom', momAt(t), { face: 'laugh', arms: t < W.my ? 'bagwave' : 'bags', wave: t * 1.8 });
+    const walk = on(t, W.steps - 0.1, W.right + 0.6, 0.15); // round 19: she walks, not glides
+    f.put('mom', momAt(t), { face: 'laugh', arms: t < W.my ? 'bagwave' : 'bags', wave: t * 1.8, bob: -14 * walk * Math.abs(Math.sin(t * 9)), lean: 0.06 * walk * Math.sin(t * 9) });
     if (t >= W.she1 - 0.05) {
       // round 8: from "She walked six blocks to bring me lunch" she holds the lunch bag up in front of her
       f.world.lunch.visible = true;
@@ -492,7 +535,7 @@ function shots(L: Look): Shot[] {
       // "C, pick her up and make her part of the crew.": the crew in the back, grinning
       id: 'C: the crew', a: W.c, b: W.comment, look: L, hand: 1.0,
       cam: (t) => ({ pos: drift(move(t, W.c, W.comment, V(-0.12, 1.3, 0.45), V(-0.08, 1.28, 0.3)), t), tgt: V(0, 1.85, BACK.z), fov: 64 }),
-      act: (t, f) => { stopAct('worried', false, 1)(t, f); for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'smug', arms: i % 2 ? 'up' : 'down', bob: 4 * Math.sin(t * 10 + i) }); f.world.bags.forEach((g) => { g.visible = false; }); },
+      act: (t, f) => { stopAct('worried', false, 1)(t, f); for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'smug', arms: 'wave', wave: t * 1.6 + i * 0.3, bob: 4 * Math.sin(t * 10 + i), lean: 0.08 * Math.sin(t * 4 + i) }); f.world.bags.forEach((g) => { g.visible = false; }); },
     },
     {
       // "Comment A, B or C.": back on his face, looking at us
