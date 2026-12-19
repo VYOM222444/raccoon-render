@@ -425,22 +425,27 @@ function shots(L: Look): Shot[] {
       act: driver('determined'),
     },
     {
-      // "So today the alarm screams": the bank, its alarm flashing, the car parked out front (a dissolve: new place)
-      id: 'bank: the alarm', a: C.today, b: C.four, dissolve: true, look: L, hand: 1,
-      cam: (t) => ({ pos: drift(move(t, W.today - 0.2, W.four, V(-4.6, 1.7, 9.6), V(-3.9, 2.0, 8.0)), t), tgt: V(3.2, 2.6, -1), fov: 50 }),
+      // round 26: the bank as ONE orbit round the car (was three shots: the alarm / the crew dives in / floor it): wide
+      // from the front-left with the bank's alarm on "So today the alarm screams", along the left side as the four dive
+      // in, round the back to the rear-right as he floors it. A dissolve in (new place), then no cut until the heat meter.
+      id: 'bank (one orbit)', a: C.today, b: C.oneStar, dissolve: true, look: L, hand: 1.2, shutterMax: 0.6,
+      cam: keyPath([
+        { t: C.today, pos: V(-4.6, 1.7, 9.6), tgt: V(3.2, 2.6, -1), fov: 50 },
+        { t: C.four - 0.3, pos: V(-4.2, 1.9, 7.4), tgt: V(2.4, 2.0, -1), fov: 50 },
+        { t: C.four + 0.5, pos: V(-4.4, 1.6, 0.5), tgt: V(1.8, 1.2, -0.8), fov: 48 },
+        { t: C.andFloor - 0.2, pos: V(-3.0, 1.6, -5.2), tgt: V(1.8, 1.2, -0.6), fov: 46 },
+        { t: C.andFloor + 0.4, pos: V(0.6, 1.5, -6.4), tgt: V(0, 0.95, 0.4), fov: 44 },
+        { t: C.oneStar, pos: V(2.7, 1.25, -4.4), tgt: V(0, 0.95, 0.4), fov: 44 },
+      ]),
       act: (t, f) => {
+        if (t < C.four) ((t, f) => {
         f.world.bank.visible = true;
         const on = Math.sin(t * Math.PI * 7) > 0 ? 1 : 0.15;
         f.world.alarm.emissiveIntensity = 3 * on;
         f.world.alarmLight.intensity = 6 * on;
         driver('worried')(t, f);
-      },
-    },
-    {
-      // "four guys dive in with bags of cash": the crew leaps from the bank steps into the back seat, one by one
-      id: 'bank: the crew dives in', a: C.four, b: C.andFloor, look: L, hand: 1.2,
-      cam: (t) => ({ pos: drift(move(t, W.four, W.andFloor, V(-3.4, 1.5, -5.8), V(-2.9, 1.6, -5.0)), t), tgt: V(1.8, 1.2, -0.6), fov: 46 }),
-      act: (t, f) => {
+      })(t, f);
+        else if (t < C.andFloor) ((t, f) => {
         f.world.bank.visible = true;
         const on = Math.sin(t * Math.PI * 7) > 0 ? 1 : 0.15;
         f.world.alarm.emissiveIntensity = 3 * on;
@@ -454,16 +459,12 @@ function shots(L: Look): Shot[] {
           g.position.set(CREW_X[i], 0.62, BACK.z + 0.25);
           g.rotation.z = 0;
         }
-      },
-    },
-    {
-      // "and I floor it": low at the back wheel as the car launches
-      id: 'floor it', a: C.andFloor, b: C.oneStar, look: L, hand: 1.6, shutterMax: 0.6,
-      cam: (t) => ({ pos: drift(move(t, W.andFloor, W.oneStar, V(3.4, 1.4, -5.6), V(2.7, 1.25, -4.4)), t, 2), tgt: V(0, 0.95, 0.4), fov: 44 }), // round 1: higher rear three-quarter, less clutter
-      act: (t, f) => {
-        driver('determined')(t, f);
+      })(t, f);
+        else ((t, f) => {
+        driver('determined')(t, f); f.world.bank.visible = true; // the bank stays (no pop out)
         crew(-1)(t, f);
         f.world.bags.forEach((g, i) => { g.visible = true; g.position.set(CREW_X[i], 0.62, BACK.z + 0.25); });
+      })(t, f);
       },
     },
     {
