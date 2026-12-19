@@ -543,29 +543,27 @@ function shots(L: Look): Shot[] {
       // round 27: the question as ONE flight (was three shots + a join that measured as two cuts): his face on "So what
       // would you do?" → up over the car looking down → behind the car, her in the headlights, on "A, stop for her" →
       // over the right side → high in front, the open lane, on "B, swerve and keep going". Then the cut to the crew (C).
-      id: 'the question (one flight)', a: W.so, b: W.c, look: L, hand: 0.7,
+      id: 'the question (one flight)', a: W.so, b: W.comment, look: L, hand: 0.7,
       cam: (() => {
         const mom = momAt(W.a).add(V(0, 0.6, 0));
         return keyPath([
-          // round 28: round the sides at head height, never over the top (v16: looking straight down flipped the view
+          // round 31: each quarter-turn ≥ 0.9 s (v19 strip 32.0: a 0.6 s swing round the back corner measured as cuts); round 28: round the sides at head height, never over the top (v16: looking straight down flipped the view
           // = cuts at 32.0, 32.2, 33.3)
           { t: W.so, pos: V(-0.1, 2.0, 3.0), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 },
           { t: W.so + 0.3, pos: V(-0.9, 2.1, 3.2), tgt: V(0, 1.2, 0), fov: 44 },
-          { t: W.a - 0.2, pos: V(-3.8, 2.4, 0.4), tgt: V(0, 1.1, 0), fov: 44 },
-          { t: W.a + 0.4, pos: V(-0.6, 3.0, -5.0), tgt: mom, fov: 36 },
-          { t: W.b - 0.1, pos: V(0.4, 3.2, -4.4), tgt: mom, fov: 36 },
-          { t: W.b + 0.7, pos: V(4.0, 3.0, -0.2), tgt: V(0, 0.9, 0), fov: 44 },
-          { t: W.b + 1.4, pos: V(3.4, 5.0, 6.2), tgt: V(0, 0.6, -1.5), fov: 48 },
+          { t: W.a - 0.45, pos: V(-3.8, 2.4, 0.4), tgt: V(0, 1.1, 0), fov: 44 },
+          { t: W.a + 0.55, pos: V(-0.6, 3.0, -5.0), tgt: mom, fov: 36 },
+          { t: W.b - 0.3, pos: V(0.4, 3.2, -4.4), tgt: mom, fov: 36 },
+          { t: W.b + 0.6, pos: V(4.0, 3.0, -0.2), tgt: V(0, 0.9, 0), fov: 44 },
+          { t: W.b + 1.5, pos: V(3.4, 5.0, 6.2), tgt: V(0, 0.6, -1.5), fov: 48 },
           { t: W.c, pos: V(2.8, 5.2, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
+          // round 31: on down into the car to the crew for "C" (was its own shot: one cut fewer), still looking back
+          { t: W.c + 0.7, pos: V(0.6, 2.4, 2.6), tgt: V(0, 1.4, -1.0), fov: 56 },
+          { t: W.c + 1.3, pos: V(-0.12, 1.32, 0.5), tgt: V(0, 1.85, BACK.z), fov: 64 },
+          { t: W.comment, pos: V(-0.08, 1.28, 0.3), tgt: V(0, 1.85, BACK.z), fov: 64 },
         ]);
       })(),
-      act: (t, f) => (t < W.b ? stopAct('worried', false, 1)(t, f) : stopAct('determined', false, 1)(t, f)),
-    },
-    {
-      // "C, pick her up and make her part of the crew.": the crew in the back, grinning
-      id: 'C: the crew', a: W.c, b: W.comment, look: L, hand: 1.0,
-      cam: (t) => ({ pos: drift(move(t, W.c, W.comment, V(-0.12, 1.3, 0.45), V(-0.08, 1.28, 0.3)), t), tgt: V(0, 1.85, BACK.z), fov: 64 }),
-      act: (t, f) => { stopAct('worried', false, 1)(t, f); for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'smug', arms: 'wave', wave: t * 1.6 + i * 0.3, bob: 4 * Math.sin(t * 10 + i), lean: 0.08 * Math.sin(t * 4 + i) }); f.world.bags.forEach((g) => { g.visible = false; }); },
+      act: (t, f) => (t >= W.c ? ((t, f) => { stopAct('worried', false, 1)(t, f); for (let i = 0; i < 4; i++) f.put(CREWS[i], crewSeat(i), { face: 'smug', arms: 'wave', wave: t * 1.6 + i * 0.3, bob: 4 * Math.sin(t * 10 + i), lean: 0.08 * Math.sin(t * 4 + i) }); f.world.bags.forEach((g) => { g.visible = false; }); })(t, f) : t < W.b ? stopAct('worried', false, 1)(t, f) : stopAct('determined', false, 1)(t, f)),
     },
     {
       // "Comment A, B or C.": back on his face, looking at us
@@ -574,7 +572,7 @@ function shots(L: Look): Shot[] {
       act: stopAct('worried', false, 1),
     },
   ];
-  joinAt(S, 'C: the crew', W.comment, 1.0); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
+  joinAt(S, 'the question (one flight)', W.comment, 1.0); // round 31: the flight now ends on the crew (was 'C: the crew'); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
   // round 20: cuts/min 44.8 (v9) vs the reels' 16.9–39.3: three more joins, each between shots with the same cast (two more tried and undone: see REVISIONS round 20)
   joinAt(S, 'hook: the shades', W.getaway, 0.8); // pull back from his shades to the car on the boulevard
   joinAt(S, 'crew laughs: a cop', W.tire, 1.6); // round 28: 1.0 -> 1.6 s (cutspots v15 7.97: peak 0.57 mid-move, too fast) // round 21: one move out of the back seat to the low side angle (both crew-only)
