@@ -396,7 +396,7 @@ function shots(L: Look): Shot[] {
         { t: W.bank - 0.45, pos: V(-1.3, 0.8, 5.4), tgt: V(0.1, 1.0, 0), fov: 38 },
         { t: W.bank, pos: V(-0.9, 2.4, 3.4), tgt: V(0, 0.9, -0.5), fov: 40 }, // up before the bags fall (stills: they passed the lens)
         { t: W.bank + 0.4, pos: V(-0.5, 3.0, 1.4), tgt: V(0, 0.7, BACK.z), fov: 40 },
-        { t: W.one + 0.1, pos: V(-0.2, 1.75, 1.7), tgt: V(-0.36, 1.42, 0.48), fov: 40 },
+        { t: W.one + 0.1, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
         { t: W.never + 0.35, pos: V(-0.1, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
         { t: W.crew, pos: V(-0.1, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
       ]),
