@@ -527,19 +527,18 @@ function shots(L: Look): Shot[] {
       act: stopAct('worried', false, 1),
     },
     {
-      // "She thinks I deliver pizza.": the SLICE EXPRESS cap on the dash, him behind it
-      id: 'the pizza cap', a: W.she2, b: W.rule, look: L, hand: 0.5,
-      // round 17: he's wearing the SLICE EXPRESS cap, his cover story, in a close-up (was a cap on the dash with clutter)
-      cam: (t) => ({ pos: drift(move(t, W.she2, W.rule, V(0.3, 1.62, 1.75), V(0.34, 1.6, 1.4)), t), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 }),
+      // round 30: "She thinks I deliver pizza. Rule number one: never stop." as ONE camera move (was two shots joined:
+      // the join measured as a cut in v15–v17, a haze switching in mid-move): his face in the SLICE EXPRESS cap, then a
+      // slow drift left and back to the RULE #1 card swinging in front of him.
+      id: 'the pizza cap + rule #1 (one move)', a: W.she2, b: W.so, look: L, hand: 0.5,
+      cam: keyPath([
+        { t: W.she2, pos: V(0.3, 1.62, 1.75), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 },
+        { t: W.rule - 0.5, pos: V(0.34, 1.6, 1.45), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 },
+        { t: W.rule + 0.4, pos: V(-0.3, 1.57, 2.35), tgt: V(-0.38, 1.5, 0.49), fov: 31 },
+        { t: W.so, pos: V(-0.42, 1.54, 2.05), tgt: V(-0.4, 1.52, 0.49), fov: 30 },
+      ]),
       act: stopAct('worried', false, 1),
     },
-    {
-      // "Rule number one: never stop.": the RULE #1 card swinging on the mirror, his face soft behind it
-      id: 'rule #1', a: W.rule, b: W.so, look: L, hand: 0.5, // round 28: no aperture 0.6 (v15 strip 28.9: the focus snapped in one frame inside the join = a cut)
-      cam: (t) => ({ pos: drift(move(t, W.rule, W.so, V(-0.42, 1.56, 2.5), V(-0.42, 1.54, 2.05)), t), tgt: V(-0.4, 1.52, 0.49), fov: 30 }),
-      act: stopAct('worried', false, 1),
-    },
-    // ---- the question, split into quick shots (v1: one 8 s still shot; ref median shot 1.5 s)
     {
       // round 27: the question as ONE flight (was three shots + a join that measured as two cuts): his face on "So what
       // would you do?" → up over the car looking down → behind the car, her in the headlights, on "A, stop for her" →
@@ -578,7 +577,6 @@ function shots(L: Look): Shot[] {
   joinAt(S, 'C: the crew', W.comment, 1.0); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
   // round 20: cuts/min 44.8 (v9) vs the reels' 16.9–39.3: three more joins, each between shots with the same cast (two more tried and undone: see REVISIONS round 20)
   joinAt(S, 'hook: the shades', W.getaway, 0.8); // pull back from his shades to the car on the boulevard
-  joinAt(S, 'the pizza cap', W.rule, 1.6); // round 28: 1.0 -> 1.6 s (cutspots v15: still a cut at 29.0) // his face to the RULE #1 card in front of it
   joinAt(S, 'crew laughs: a cop', W.tire, 1.6); // round 28: 1.0 -> 1.6 s (cutspots v15 7.97: peak 0.57 mid-move, too fast) // round 21: one move out of the back seat to the low side angle (both crew-only)
   return S;
 }
@@ -720,6 +718,14 @@ export class Film {
     w.beam.position.copy(h).lerp(target, 0.5);
     w.beam.quaternion.setFromUnitVectors(V(0, 1, 0), h.clone().sub(target).normalize());
     w.spot.position.set(target.x, 0.03, target.z);
+    // round 30: the beam fades when the lens is at or inside its cone (v15–v17: close to the car the camera looked
+    // through the cone's wall and the whole frame washed pale; crossing the wall measured as a cut at 28.97 s)
+    const cp = this.core.camera.position;
+    const axis = target.clone().sub(h);
+    const u = Math.min(1, Math.max(0, cp.clone().sub(h).dot(axis) / axis.lengthSq()));
+    const r = 2.2 * u; // the cone's radius at that height
+    const d = cp.distanceTo(h.clone().add(axis.multiplyScalar(u)));
+    (w.beam.material as THREE.MeshBasicMaterial).opacity = 0.16 * smoothstep(r + 0.3, r + 1.6, d);
   }
 
   /** Nobody is ever still: a slow sway, breathing and a blink every 3.2 s, each actor on his own phase. */
