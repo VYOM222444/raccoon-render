@@ -176,7 +176,7 @@ const W = {
   b: at('B'),
   c: at('C'),
   comment: at('Comment'),
-  end: WORDS[WORDS.length - 1].e + 0.6,
+  end: WORDS[WORDS.length - 1].e + 0.4, // round 20: 0.6 -> 0.4 (talking share)
 };
 /** The music's beats in film time (beats.json: Pajero Chase, added in the apps starting at 0:02, 123 bpm, librosa).
  *  beat(t) moves a cut to the nearest beat when one is within `max` s, else leaves it on its word. */
@@ -372,14 +372,10 @@ function shots(L: Look): Shot[] {
     },
     {
       // the foil: the crew in the back seat laughs at the rule ("What if a cop jumps in front of you?")
-      id: 'crew laughs: a cop', a: W.crew, b: W.dontStop, look: L, hand: 1.2,
-      cam: (t) => ({ pos: drift(move(t, W.crew, W.dontStop, V(-0.15, 1.74, 0.3), V(-0.05, 1.7, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }),
-      act: crew(1),
-    },
-    {
-      id: "driver: don't stop", a: W.dontStop, b: W.tire, look: L, hand: 0.6,
-      cam: (t) => ({ pos: drift(V(0.12, 1.62, 1.45), t), tgt: HEAD.clone().add(V(-0.05, -0.04, 0)), fov: 32 }),
-      act: driver('smug'),
+      // round 21: runs on through his "Don't stop" (the driver-only shot cut: one cut fewer; talker quiet from there)
+      id: 'crew laughs: a cop', a: W.crew, b: W.tire, look: L, hand: 1.2,
+      cam: (t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.74, 0.3), V(-0.05, 1.7, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }),
+      act: (t, f) => crew(t < W.dontStop ? 1 : -1)(t, f),
     },
     {
       id: 'crew laughs: a tyre', a: W.tire, b: W.dont2, look: L, hand: 1.2,
@@ -545,6 +541,11 @@ function shots(L: Look): Shot[] {
     },
   ];
   joinAt(S, 'C: the crew', W.comment, 1.0); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
+  // round 20: cuts/min 44.8 (v9) vs the reels' 16.9–39.3: three more joins, each between shots with the same cast (two more tried and undone: see REVISIONS round 20)
+  joinAt(S, 'hook: the shades', W.getaway, 0.8); // pull back from his shades to the car on the boulevard
+  joinAt(S, 'the pizza cap', W.rule, 1.0); // his face to the RULE #1 card in front of it
+  joinAt(S, 'crew laughs: a cop', W.tire, 1.0); // round 21: one move out of the back seat to the low side angle (both crew-only)
+  joinAt(S, 'A: stop', W.b, 1.0); // behind the car, up and over to the high side view
   return S;
 }
 /** Mom (round 1, script B): on the right-hand kerb as the car brakes, then she steps off it into his lane, slowly
@@ -819,6 +820,10 @@ export class Film {
     for (const [i, c] of w.traffic.entries()) {
       const z = c.z0 - d - 12 * (1 + 0.15 * i) * t;
       c.car.position.z = ((((z + 110) % 160) + 160) % 160) - 110;
+      // round 20: a car never drives through the lens (v9 0:13.95: a purple car filled the frame for 3 frames on "bags",
+      // the bank shot's camera stands in the oncoming lane). Hidden while it is within 6 m of the camera along the road.
+      const cp = this.core.camera.position;
+      c.car.visible = !(Math.abs(c.car.position.z - cp.z) < 6 && Math.abs(c.car.position.x - cp.x) < 2.5);
     }
     // townsfolk: stand them up facing the camera, each with an idle pose; skip ones behind the camera
     const faces = ['neutral', 'smug', 'laugh', 'worried', 'shock'] as const;

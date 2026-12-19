@@ -1,6 +1,6 @@
 {
  "_about": "Round 1 (script B): voice + effects only; music added in the apps (Pajero Chase from 0:02). Times are words (mix.py when()), so a re-take moves them. [file, when, offset in file, gain dB, trim, fade-out s].",
- "end": "last+0.6",
+ "end": "last+0.4",
  "voice_eq": "bass=g=1.5:f=150:w=0.7,highshelf=g=2:f=6000:w=0.7",
  "lufs": -14,
  "events": [
