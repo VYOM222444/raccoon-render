@@ -34,6 +34,7 @@ jobs:
       chunks: ${{ steps.p.outputs.chunks }}
       name: ${{ steps.p.outputs.name }}
     steps:
+      - uses: actions/checkout@v4
       - id: p
         env:
           MSG: ${{ github.event.head_commit.message }}
@@ -51,8 +52,10 @@ jobs:
             name="${name}-test"
             chunks='[{"i":0,"from":"0","to":"29"}]'
           else
-            # 13 parts of 100 frames (film = 1,202 frames); the last part runs to the end
-            chunks=$(python3 -c 'import json; n=13; print(json.dumps([{"i":i,"from":str(i*100),"to":(str(i*100+99) if i<n-1 else "")} for i in range(n)]))')
+            # parts of 100 frames from the film's real length (round 20: a shorter take left parts past the end, and
+            # the ending was dropped); the last part runs to the end
+            frames=$(python3 -c 'import json,math; w=json.load(open("src/films/raccoon/words.json")); print(round((w[-1]["e"]+0.4)*30))')
+            chunks=$(python3 -c "import json,math; n=math.ceil($frames/100); print(json.dumps([{'i':i,'from':str(i*100),'to':(str(i*100+99) if i<n-1 else '')} for i in range(n)]))")
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "chunks=$chunks" >> "$GITHUB_OUTPUT"
