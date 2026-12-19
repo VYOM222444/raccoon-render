@@ -535,7 +535,7 @@ function shots(L: Look): Shot[] {
     },
     {
       // "Rule number one: never stop.": the RULE #1 card swinging on the mirror, his face soft behind it
-      id: 'rule #1', a: W.rule, b: W.so, look: L, hand: 0.5, aperture: 0.6,
+      id: 'rule #1', a: W.rule, b: W.so, look: L, hand: 0.5, // round 28: no aperture 0.6 (v15 strip 28.9: the focus snapped in one frame inside the join = a cut)
       cam: (t) => ({ pos: drift(move(t, W.rule, W.so, V(-0.42, 1.56, 2.5), V(-0.42, 1.54, 2.05)), t), tgt: V(-0.4, 1.52, 0.49), fov: 30 }),
       act: stopAct('worried', false, 1),
     },
@@ -548,14 +548,16 @@ function shots(L: Look): Shot[] {
       cam: (() => {
         const mom = momAt(W.a).add(V(0, 0.6, 0));
         return keyPath([
+          // round 28: round the sides at head height, never over the top (v16: looking straight down flipped the view
+          // = cuts at 32.0, 32.2, 33.3)
           { t: W.so, pos: V(-0.1, 2.0, 3.0), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 },
-          { t: W.a - 0.45, pos: V(-0.1, 2.1, 2.6), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 },
-          { t: W.a - 0.05, pos: V(0.2, 5.0, 1.8), tgt: V(0.1, 0.8, 0.0), fov: 46 }, // clear of his cap on the way up
-          { t: W.a + 0.4, pos: V(0.4, 3.6, -5.0), tgt: mom, fov: 36 },
-          { t: W.b - 0.1, pos: V(0.4, 3.3, -4.3), tgt: mom, fov: 36 },
-          { t: W.b + 0.4, pos: V(3.6, 5.6, -0.5), tgt: V(0, 0.6, 0), fov: 46 },
-          { t: W.b + 1.0, pos: V(3.2, 6.2, 7.0), tgt: V(0, 0.5, -1.5), fov: 48 },
-          { t: W.c, pos: V(2.6, 5.4, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
+          { t: W.so + 0.3, pos: V(-0.9, 2.1, 3.2), tgt: V(0, 1.2, 0), fov: 44 },
+          { t: W.a - 0.2, pos: V(-3.8, 2.4, 0.4), tgt: V(0, 1.1, 0), fov: 44 },
+          { t: W.a + 0.4, pos: V(-0.6, 3.0, -5.0), tgt: mom, fov: 36 },
+          { t: W.b - 0.1, pos: V(0.4, 3.2, -4.4), tgt: mom, fov: 36 },
+          { t: W.b + 0.7, pos: V(4.0, 3.0, -0.2), tgt: V(0, 0.9, 0), fov: 44 },
+          { t: W.b + 1.4, pos: V(3.4, 5.0, 6.2), tgt: V(0, 0.6, -1.5), fov: 48 },
+          { t: W.c, pos: V(2.8, 5.2, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
         ]);
       })(),
       act: (t, f) => (t < W.b ? stopAct('worried', false, 1)(t, f) : stopAct('determined', false, 1)(t, f)),
@@ -576,8 +578,8 @@ function shots(L: Look): Shot[] {
   joinAt(S, 'C: the crew', W.comment, 1.0); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
   // round 20: cuts/min 44.8 (v9) vs the reels' 16.9–39.3: three more joins, each between shots with the same cast (two more tried and undone: see REVISIONS round 20)
   joinAt(S, 'hook: the shades', W.getaway, 0.8); // pull back from his shades to the car on the boulevard
-  joinAt(S, 'the pizza cap', W.rule, 1.0); // his face to the RULE #1 card in front of it
-  joinAt(S, 'crew laughs: a cop', W.tire, 1.0); // round 21: one move out of the back seat to the low side angle (both crew-only)
+  joinAt(S, 'the pizza cap', W.rule, 1.6); // round 28: 1.0 -> 1.6 s (cutspots v15: still a cut at 29.0) // his face to the RULE #1 card in front of it
+  joinAt(S, 'crew laughs: a cop', W.tire, 1.6); // round 28: 1.0 -> 1.6 s (cutspots v15 7.97: peak 0.57 mid-move, too fast) // round 21: one move out of the back seat to the low side angle (both crew-only)
   return S;
 }
 /** Mom (round 1, script B): on the right-hand kerb as the car brakes, then she steps off it into his lane, slowly
