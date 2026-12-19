@@ -398,8 +398,8 @@ function shots(L: Look): Shot[] {
         { t: W.bank + 0.4, pos: V(-0.5, 3.0, 1.4), tgt: V(0, 0.7, BACK.z), fov: 40 },
         { t: W.one - 0.2, pos: V(-0.3, 2.45, 0.7), tgt: V(0, 0.7, BACK.z), fov: 40 }, // round 24: closer on the landed cash, the $ readable
         { t: W.one + 0.3, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
-        { t: W.never + 0.35, pos: V(-0.1, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
-        { t: W.crew, pos: V(-0.1, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
+        { t: W.never + 0.35, pos: V(0.3, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 }, // round 25: stays right of the card (v13: the glare flashed on the way back left: a cut at 3.8 s)
+        { t: W.crew, pos: V(0.3, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
       ]),
       act: (t, f) => (t < W.bank - 0.15 ? driver('smug')(t, f) : t < W.one ? cashAct(t, f) : (cashAct(t, f), driver('determined')(t, f))),
     },
@@ -476,22 +476,18 @@ function shots(L: Look): Shot[] {
       },
     },
     {
-      // "By Palm Boulevard it's five stars...": the chase, from ahead and above: police behind, the helicopter's
-      // searchlight on the car. Round 1: the 5 s shot split in three on the beat (median shot target ~1.5 s).
-      id: 'the chase: from above', a: C.by, b: C.heli, look: L, hand: 1.5, shutterMax: 0.6,
-      cam: (t) => ({ pos: drift(move(t, C.by, C.heli, V(1.4, 4.4, 10), V(1.0, 3.4, 8.2)), t, 2), tgt: V(0, 1.6, -6), fov: 50 }),
-      act: chaseAct,
-    },
-    {
-      // "...and a helicopter": low behind the police cars, looking up the road at our car under the searchlight
-      id: 'the chase: the helicopter', a: C.heli, b: C.hundred, look: L, hand: 1.5, shutterMax: 0.6,
-      cam: (t) => ({ pos: drift(move(t, C.heli, C.hundred, V(-0.6, 1.6, -27), V(-0.4, 1.8, -24)), t, 2), tgt: V(0.3, 3.4, -3), fov: 52 }),
-      act: chaseAct,
-    },
-    {
-      // "...a hundred and forty": low and close at the front wheel, the road a blur
-      id: 'the chase: a hundred and forty', a: C.hundred, b: C.then, look: L, hand: 1.6, shutterMax: 0.6,
-      cam: (t) => ({ pos: drift(move(t, C.hundred, C.then, V(-1.9, 0.45, 4.6), V(-1.5, 0.5, 3.7)), t, 2), tgt: V(0.1, 0.95, 0), fov: 38 }),
+      // round 25: the chase as ONE flight (was three shots: above / behind the police / the front wheel; theirs cut
+      // to a new-looking frame only 2–14 times a video): from above and ahead of the car on "By Palm Boulevard", tilt up
+      // to the helicopter and its searchlight on "helicopter", then swoop down to the front wheel for "a hundred and forty".
+      id: 'the chase (one flight)', a: C.by, b: C.then, look: L, hand: 1.5, shutterMax: 0.6,
+      cam: keyPath([
+        { t: C.by, pos: V(1.4, 4.4, 10), tgt: V(0, 1.6, -6), fov: 50 },
+        { t: W.heli - 0.2, pos: V(1.1, 3.7, 8.6), tgt: V(0.1, 1.8, -6), fov: 50 },
+        { t: W.heli + 0.35, pos: V(0.9, 3.4, 8.0), tgt: V(0.2, 3.2, -8), fov: 52 },
+        { t: C.hundred, pos: V(-0.6, 1.7, 6.6), tgt: V(0, 1.1, -2), fov: 46 },
+        { t: C.hundred + 0.6, pos: V(-1.8, 0.48, 4.4), tgt: V(0.1, 0.95, 0), fov: 38 },
+        { t: C.then, pos: V(-1.5, 0.5, 3.7), tgt: V(0.1, 0.95, 0), fov: 38 },
+      ]),
       act: chaseAct,
     },
     // ---- round 1, script B: the rule gets tested by the one person he can't run over (cinema-skill shot rules:
