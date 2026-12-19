@@ -212,7 +212,7 @@ export function buildWorld(scene: THREE.Scene): World {
   // ---------------- the car: an orange convertible, no roof, a windshield frame without glass (cartoon)
   const car = new THREE.Group();
   root.add(car);
-  const paintM = new THREE.MeshStandardMaterial({ color: BRAND, roughness: 0.28, metalness: 0.25 });
+  const paintM = new THREE.MeshStandardMaterial({ color: BRAND, roughness: 0.55, metalness: 0.1 }) // round 29: was 0.28 / 0.25: the low sun blew the hood out white (v16 17–19 s, also the 2.7 s and 3.8 s glare);
   const chrome = new THREE.MeshStandardMaterial({ color: '#e8e8f0', roughness: 0.15, metalness: 0.9 });
   const leather = mat('#f3e2c4', 0.55);
   const dark = mat('#2a2230', 0.7);
