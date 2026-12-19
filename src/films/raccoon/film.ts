@@ -364,11 +364,11 @@ function shots(L: Look): Shot[] {
   const cashAct = (t: number, f: Film) => {
           driver('smug')(t, f);
           f.world.bags.forEach((g, i) => {
-            const t0 = W.bank + 0.05 + i * 0.14; // round 22: dropped from out of frame, after the camera is up
-            const k = remap(t, t0, t0 + 0.4);
+            const t0 = W.bank + 0.02 + i * 0.1; // round 24: lands sooner; round 22: dropped from out of frame, after the camera is up
+            const k = remap(t, t0, t0 + 0.32);
             g.visible = t >= t0;
-            g.position.set(-0.55 + i * 0.37, lerp(4.4, 0.62, k * k) + (k >= 1 ? 0.06 * Math.max(0, Math.sin((t - t0 - 0.4) * 18)) * Math.exp(-(t - t0 - 0.4) * 8) : 0), BACK.z + (i % 2) * 0.12);
-            g.rotation.set(0, -Math.PI / 2, (1 - k) * (i % 2 ? 0.6 : -0.5)); // the $ towards the camera
+            g.position.set(-0.55 + i * 0.37, lerp(4.4, 0.62, k * k) + (k >= 1 ? 0.06 * Math.max(0, Math.sin((t - t0 - 0.32) * 18)) * Math.exp(-(t - t0 - 0.32) * 8) : 0), BACK.z + (i % 2) * 0.12);
+            g.rotation.set(0, 0, (1 - k) * (i % 2 ? 0.6 : -0.5)); // the $ towards the camera (round 24: the one-move camera comes from the front: y 0)
           });
         };
   const S: Shot[] = [
@@ -396,7 +396,8 @@ function shots(L: Look): Shot[] {
         { t: W.bank - 0.45, pos: V(-1.3, 0.8, 5.4), tgt: V(0.1, 1.0, 0), fov: 38 },
         { t: W.bank, pos: V(-0.9, 2.4, 3.4), tgt: V(0, 0.9, -0.5), fov: 40 }, // up before the bags fall (stills: they passed the lens)
         { t: W.bank + 0.4, pos: V(-0.5, 3.0, 1.4), tgt: V(0, 0.7, BACK.z), fov: 40 },
-        { t: W.one + 0.1, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
+        { t: W.one - 0.2, pos: V(-0.3, 2.45, 0.7), tgt: V(0, 0.7, BACK.z), fov: 40 }, // round 24: closer on the landed cash, the $ readable
+        { t: W.one + 0.3, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
         { t: W.never + 0.35, pos: V(-0.1, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
         { t: W.crew, pos: V(-0.1, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
       ]),
