@@ -284,6 +284,42 @@ function crewActs(i: number, talker: number, t: number): Partial<Pose> {
   return o;
 }
 
+/** A continuous camera through keyframes (from films/mill: Catmull-Rom through positions and targets, monotone-cubic
+ *  timing so the speed changes smoothly). Round 22: their long takes travel place to place without a cut. */
+type Key = { t: number; pos: THREE.Vector3; tgt: THREE.Vector3; fov: number };
+function keyPath(keys: Key[]) {
+  const n = keys.length;
+  const cp = new THREE.CatmullRomCurve3(keys.map((k) => k.pos), false, 'centripetal');
+  const ct = new THREE.CatmullRomCurve3(keys.map((k) => k.tgt), false, 'centripetal');
+  const xs = keys.map((k) => k.t);
+  const ys = keys.map((_, i) => i / (n - 1));
+  const d: number[] = [];
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  const m: number[] = [d[0]];
+  for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]));
+  m.push(d[n - 2]);
+  const u = (t: number) => {
+    if (t <= xs[0]) return 0;
+    if (t >= xs[n - 1]) return 1;
+    let i = 0;
+    while (t > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i];
+    const q = (t - xs[i]) / h;
+    const h00 = 2 * q * q * q - 3 * q * q + 1, h10 = q * q * q - 2 * q * q + q, h01 = -2 * q * q * q + 3 * q * q, h11 = q * q * q - q * q;
+    return h00 * ys[i] + h10 * h * m[i] + h01 * ys[i + 1] + h11 * h * m[i + 1];
+  };
+  const fovAt = (t: number) => {
+    if (t <= xs[0]) return keys[0].fov;
+    if (t >= xs[n - 1]) return keys[n - 1].fov;
+    let i = 0;
+    while (t > xs[i + 1]) i++;
+    return lerp(keys[i].fov, keys[i + 1].fov, easeInOutCubic((t - xs[i]) / (xs[i + 1] - xs[i])));
+  };
+  return (t: number): Cam => {
+    const k = u(t);
+    return { pos: drift(cp.getPoint(k), t), tgt: ct.getPoint(k), fov: fovAt(t) };
+  };
+}
 /** The shot list: 17 shots, every time from the words (W), joined camera moves where the place stays the same. */
 function shots(L: Look): Shot[] {
   const driver = (face: Pose['face'], extra: Partial<Pose> = {}) => (t: number, f: Film) =>
@@ -325,6 +361,16 @@ function shots(L: Look): Shot[] {
     f.heat(t >= W.five ? 5 : 2, Math.sin(t * Math.PI * 6) > 0 ? 1 : 0);
     f.chase(t);
   };
+  const cashAct = (t: number, f: Film) => {
+          driver('smug')(t, f);
+          f.world.bags.forEach((g, i) => {
+            const t0 = W.bank + 0.05 + i * 0.14; // round 22: dropped from out of frame, after the camera is up
+            const k = remap(t, t0, t0 + 0.4);
+            g.visible = t >= t0;
+            g.position.set(-0.55 + i * 0.37, lerp(4.4, 0.62, k * k) + (k >= 1 ? 0.06 * Math.max(0, Math.sin((t - t0 - 0.4) * 18)) * Math.exp(-(t - t0 - 0.4) * 8) : 0), BACK.z + (i % 2) * 0.12);
+            g.rotation.set(0, -Math.PI / 2, (1 - k) * (i % 2 ? 0.6 : -0.5)); // the $ towards the camera
+          });
+        };
   const S: Shot[] = [
     {
       // HOOK 1: his sunglasses, close, as he starts the claim
@@ -340,35 +386,21 @@ function shots(L: Look): Shot[] {
       act: driver('smug'),
     },
     {
-      // HOOK 2: the orange convertible on the boulevard, low and wide, driving at us
-      id: 'hook: the getaway car', a: W.getaway, b: W.bank, look: L, hand: 1.2,
-      cam: (t) => ({ pos: drift(move(t, W.getaway, W.bank, V(-1.7, 0.55, 7.6), V(-1.3, 0.62, 6.4)), t), tgt: V(0.2, 1.0, 0), fov: 38 }),
-      act: driver('smug'),
-    },
-    {
-      // HOOK 3: "forty bank jobs": cash bags drop into the back seat, seen from above
-      id: 'hook: the cash', a: W.bank, b: W.one, look: L, hand: 0.8,
-      cam: (t) => ({ pos: drift(move(t, W.bank, W.one, V(-2.7, 2.3, BACK.z + 0.7), V(-2.35, 2.15, BACK.z + 0.55)), t), tgt: V(0, 0.8, BACK.z + 0.1), fov: 38 }), // round 11: pulled back, all four bags read as money // round 1: lower, side-on, the $ faces us
-      act: (t, f) => {
-        driver('smug')(t, f);
-        f.world.bags.forEach((g, i) => {
-          const t0 = W.bank - 0.1 + i * 0.16;
-          const k = remap(t, t0, t0 + 0.32);
-          g.visible = true;
-          g.position.set(-0.55 + i * 0.37, lerp(1.9, 0.62, k * k) + (k >= 1 ? 0.06 * Math.max(0, Math.sin((t - t0 - 0.32) * 18)) * Math.exp(-(t - t0 - 0.32) * 8) : 0), BACK.z + (i % 2) * 0.12);
-          g.rotation.set(0, -Math.PI / 2, (1 - k) * (i % 2 ? 0.6 : -0.5)); // the $ towards the camera
-        });
-      },
-    },
-    {
-      // HOOK 4: "one rule": the RULE #1 card, then the camera pulls back to him for "I never stop"
-      id: 'hook: rule #1, never stop', a: W.one, b: W.crew, look: L, hand: 0.6, aperture: 0.6,
-      cam: (t) => {
-        const k = easeInOutCubic(remap(t, W.never - 0.45, W.never + 0.35));
-        const card = V(-0.36, 1.42, 0.48); // aimed under the card, so it sits above the caption
-        return { pos: drift(V(-0.05, 1.6, 1.6).lerp(V(-0.1, 1.98, 2.45), k), t), tgt: card.lerp(HEAD.clone().add(V(-0.2, -0.05, 0)), k), fov: lerp(40, 38, k) };
-      },
-      act: driver('determined'),
+      // round 22: HOOK 2–4 as ONE travelling camera (seen r4 0:06.5–0:11.0: their camera carries one move across
+      // several lines, place to place, where ours cut on every line): low in front of the car on "getaway", up over the
+      // windscreen looking down at the cash dropping into the back seat on "bank jobs", down to the RULE #1 card on
+      // "one rule", then back to his face for "I never stop". Was three shots (two cuts).
+      id: 'hook: the getaway car (one move)', a: W.getaway, b: W.crew, look: L, hand: 0.9,
+      cam: keyPath([
+        { t: W.getaway, pos: V(-1.7, 0.55, 7.6), tgt: V(0.2, 1.0, 0), fov: 38 },
+        { t: W.bank - 0.45, pos: V(-1.3, 0.8, 5.4), tgt: V(0.1, 1.0, 0), fov: 38 },
+        { t: W.bank, pos: V(-0.9, 2.4, 3.4), tgt: V(0, 0.9, -0.5), fov: 40 }, // up before the bags fall (stills: they passed the lens)
+        { t: W.bank + 0.4, pos: V(-0.5, 3.0, 1.4), tgt: V(0, 0.7, BACK.z), fov: 40 },
+        { t: W.one + 0.1, pos: V(-0.2, 1.75, 1.7), tgt: V(-0.36, 1.42, 0.48), fov: 40 },
+        { t: W.never + 0.35, pos: V(-0.1, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
+        { t: W.crew, pos: V(-0.1, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
+      ]),
+      act: (t, f) => (t < W.bank - 0.15 ? driver('smug')(t, f) : t < W.one ? cashAct(t, f) : (cashAct(t, f), driver('determined')(t, f))),
     },
     {
       // the foil: the crew in the back seat laughs at the rule ("What if a cop jumps in front of you?")
