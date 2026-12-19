@@ -541,21 +541,24 @@ function shots(L: Look): Shot[] {
     },
     // ---- the question, split into quick shots (v1: one 8 s still shot; ref median shot 1.5 s)
     {
-      id: 'what would you do', a: W.so, b: W.a, look: L, hand: 0.6,
-      cam: (t) => ({ pos: drift(move(t, W.so, W.a, V(-0.1, 2.0, 3.0), V(-0.1, 1.9, 2.5)), t), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 }),
-      act: stopAct('worried', false, 1),
-    },
-    {
-      // "A, stop for her.": from behind the car, her in the headlights
-      id: 'A: stop', a: W.a, b: W.b, look: L, hand: 0.8,
-      cam: (t) => ({ pos: drift(move(t, W.a, W.b, V(0.4, 3.6, -5.0), V(0.4, 3.3, -4.3)), t), tgt: momAt(t).add(V(0, 0.6, 0)), fov: 36 }),
-      act: stopAct('worried', false, 1),
-    },
-    {
-      // "B, swerve and keep going.": high, the open lane beside her and the police behind
-      id: 'B: swerve', a: W.b, b: W.c, look: L, hand: 1.0,
-      cam: (t) => ({ pos: drift(move(t, W.b, W.c, V(3.2, 6.2, 7.5), V(2.6, 5.4, 6.5)), t), tgt: V(0, 0.5, -1.5), fov: 48 }),
-      act: stopAct('determined', false, 1),
+      // round 27: the question as ONE flight (was three shots + a join that measured as two cuts): his face on "So what
+      // would you do?" → up over the car looking down → behind the car, her in the headlights, on "A, stop for her" →
+      // over the right side → high in front, the open lane, on "B, swerve and keep going". Then the cut to the crew (C).
+      id: 'the question (one flight)', a: W.so, b: W.c, look: L, hand: 0.7,
+      cam: (() => {
+        const mom = momAt(W.a).add(V(0, 0.6, 0));
+        return keyPath([
+          { t: W.so, pos: V(-0.1, 2.0, 3.0), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 },
+          { t: W.a - 0.45, pos: V(-0.1, 2.1, 2.6), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 },
+          { t: W.a - 0.05, pos: V(0.2, 5.0, 1.8), tgt: V(0.1, 0.8, 0.0), fov: 46 }, // clear of his cap on the way up
+          { t: W.a + 0.4, pos: V(0.4, 3.6, -5.0), tgt: mom, fov: 36 },
+          { t: W.b - 0.1, pos: V(0.4, 3.3, -4.3), tgt: mom, fov: 36 },
+          { t: W.b + 0.4, pos: V(3.6, 5.6, -0.5), tgt: V(0, 0.6, 0), fov: 46 },
+          { t: W.b + 1.0, pos: V(3.2, 6.2, 7.0), tgt: V(0, 0.5, -1.5), fov: 48 },
+          { t: W.c, pos: V(2.6, 5.4, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
+        ]);
+      })(),
+      act: (t, f) => (t < W.b ? stopAct('worried', false, 1)(t, f) : stopAct('determined', false, 1)(t, f)),
     },
     {
       // "C, pick her up and make her part of the crew.": the crew in the back, grinning
@@ -575,7 +578,6 @@ function shots(L: Look): Shot[] {
   joinAt(S, 'hook: the shades', W.getaway, 0.8); // pull back from his shades to the car on the boulevard
   joinAt(S, 'the pizza cap', W.rule, 1.0); // his face to the RULE #1 card in front of it
   joinAt(S, 'crew laughs: a cop', W.tire, 1.0); // round 21: one move out of the back seat to the low side angle (both crew-only)
-  joinAt(S, 'A: stop', W.b, 1.0); // behind the car, up and over to the high side view
   return S;
 }
 /** Mom (round 1, script B): on the right-hand kerb as the car brakes, then she steps off it into his lane, slowly
