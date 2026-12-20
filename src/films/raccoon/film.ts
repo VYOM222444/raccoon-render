@@ -520,13 +520,13 @@ function shots(L: Look): Shot[] {
     {
       // "Right in front of me.": his face, the brake, shades still on
       id: 'right in front of me', a: W.right, b: W.two2, look: L, hand: 0.6,
-      cam: jumps((t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [{ t: W.right + 0.6, aim: V(0.045, -0.02, 0), fov: -1 }]),
+      cam: jumps((t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [{ t: W.right + 0.32, aim: V(-0.04, 0.015, 0), fov: -1 }, { t: W.right + 0.6, aim: V(0.085, -0.035, 0), fov: -1 }]),
       act: stopAct('shock', true, 4),
     },
     {
       // "Two grocery bags.": HER face, close, smiling, waving with the bags (she has no idea)
       id: 'mom close-up', a: W.two2, b: W.my, look: L, hand: 0.5, aperture: 0.6,
-      cam: jumps((t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }), [{ t: W.my - 0.53, aim: V(0.08, 0.03, 0), fov: -1 }]),
+      cam: jumps((t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }), [{ t: W.two2 + 0.28, aim: V(-0.07, 0.02, 0), fov: -1 }, { t: W.my - 0.53, aim: V(0.15, 0.01, 0), fov: -1 }]),
       act: stopAct('shock', true),
     },
     {
