@@ -320,6 +320,17 @@ function keyPath(keys: Key[]) {
     return { pos: drift(cp.getPoint(k), t), tgt: ct.getPoint(k), fov: fovAt(t) };
   };
 }
+/** Round 33: jump cuts. Theirs cut mostly by jumps (46.7–83.3% of cuts, measured): the same framing, a small snap on a
+ *  stressed word, while the move goes on. After each time, the camera sits a little to one side (offsets add up). */
+function jumps(cam: (t: number) => Cam, js: { t: number; d: THREE.Vector3; fov?: number }[]) {
+  return (t: number): Cam => {
+    const c = cam(t);
+    let pos = c.pos.clone();
+    let fov = c.fov ?? 40;
+    for (const j of js) if (t >= j.t) { pos = pos.add(j.d); fov += j.fov ?? 0; }
+    return { ...c, pos, fov };
+  };
+}
 /** The shot list: 17 shots, every time from the words (W), joined camera moves where the place stays the same. */
 function shots(L: Look): Shot[] {
   const driver = (face: Pose['face'], extra: Partial<Pose> = {}) => (t: number, f: Film) =>
@@ -407,7 +418,11 @@ function shots(L: Look): Shot[] {
       // the foil: the crew in the back seat laughs at the rule ("What if a cop jumps in front of you?")
       // round 21: runs on through his "Don't stop" (the driver-only shot cut: one cut fewer; talker quiet from there)
       id: 'crew laughs: a cop', a: W.crew, b: W.tire, look: L, hand: 1.2,
-      cam: (t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.74, 0.3), V(-0.05, 1.7, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }),
+      cam: jumps((t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.74, 0.3), V(-0.05, 1.7, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }), [
+        { t: W.crew + 0.43, d: V(0.12, -0.03, -0.05), fov: -3 }, // "laughed"
+        { t: W.crew + 1.64, d: V(-0.2, 0.02, 0), fov: -3 }, // "jumps"
+        { t: W.dontStop, d: V(0.1, 0.01, 0.06), fov: 5 }, // "Don't stop"
+      ]),
       act: (t, f) => crew(t < W.dontStop ? 1 : -1)(t, f),
     },
     {
@@ -519,10 +534,10 @@ function shots(L: Look): Shot[] {
       cam: keyPath([
         { t: W.my - 0.05, pos: V(0.3, 1.54, 1.25), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
         { t: W.my + 0.2, pos: V(0.36, 1.5, 0.85), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
-        { t: W.she1 - 0.05, pos: V(0.36, 1.5, 0.9), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
-        { t: W.she1 + 0.3, pos: V(-0.2, 1.95, 2.3), tgt: V(0.3, 1.2, 0.2), fov: 36 }, // up over the bonnet (stills: it ran through it)
-        { t: W.she1 + 0.7, pos: V(-0.7, 1.5, 5.2), tgt: V(0.5, 0.95, 2.6), fov: 40 },
-        { t: W.she1 + 1.25, pos: V(0.2, 0.55, 10.0), tgt: V(0.6, 0.95, 3.0), fov: 42 },
+        { t: W.she1 - 0.3, pos: V(0.36, 1.5, 0.9), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
+        { t: W.she1 + 0.35, pos: V(-0.2, 1.95, 2.3), tgt: V(0.3, 1.2, 0.2), fov: 36 }, // up over the bonnet (stills: it ran through it)
+        { t: W.she1 + 0.95, pos: V(-0.7, 1.5, 5.2), tgt: V(0.5, 0.95, 2.6), fov: 40 },
+        { t: W.she1 + 1.6, pos: V(0.2, 0.55, 10.0), tgt: V(0.6, 0.95, 3.0), fov: 42 },
         { t: W.she2, pos: V(0.3, 0.6, 9.2), tgt: V(0.6, 0.95, 3.0), fov: 42 },
       ]),
       act: stopAct('worried', false, 1),
@@ -569,7 +584,10 @@ function shots(L: Look): Shot[] {
     {
       // "Comment A, B or C.": back on his face, looking at us
       id: 'comment', a: W.comment, b: W.end, look: L, hand: 0.5,
-      cam: (t) => ({ pos: drift(move(t, W.comment, W.end, V(0.3, 1.55, 1.5), V(0.33, 1.53, 1.15)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }),
+      cam: jumps((t) => ({ pos: drift(move(t, W.comment, W.end, V(0.3, 1.55, 1.5), V(0.33, 1.53, 1.15)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [
+        { t: W.end - 1.14, d: V(-0.06, 0.01, -0.1), fov: -2 }, // "B" (round 33: a jump on each option)
+        { t: W.end - 0.54, d: V(0.08, -0.01, 0.16), fov: 3 }, // "C" (a snap back out: the push-in had his face cut off)
+      ]),
       act: stopAct('worried', false, 1),
     },
   ];
