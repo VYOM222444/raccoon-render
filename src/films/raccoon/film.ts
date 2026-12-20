@@ -423,6 +423,7 @@ function shots(L: Look): Shot[] {
       id: 'crew laughs: a cop', a: W.crew, b: W.tire, look: L, hand: 1.2,
       cam: jumps((t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.8, 0.3), V(-0.05, 1.9, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }), [
         { t: W.crew + 0.43, aim: V(0.12, -0.02, 0), fov: -1.5 }, // "laughed"
+        { t: W.crew + 0.96, aim: V(0.1, 0.03, 0), fov: -1.5 }, // "What" (round 46)
         { t: W.crew + 1.64, aim: V(-0.18, 0.02, 0), fov: -2.5 }, // "jumps"
         { t: W.dontStop, aim: V(0.1, 0, 0), fov: -1.5 }, // "Don't stop"
       ]),
