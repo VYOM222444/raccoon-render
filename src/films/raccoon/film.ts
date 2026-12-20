@@ -572,13 +572,12 @@ function shots(L: Look): Shot[] {
           { t: W.so + 0.3, pos: V(-0.9, 2.1, 3.2), tgt: V(0, 1.2, 0), fov: 44 },
           { t: W.a - 0.45, pos: V(-3.8, 2.4, 0.4), tgt: V(0, 1.1, 0), fov: 44 },
           { t: W.a + 0.55, pos: V(-0.6, 3.0, -5.0), tgt: mom, fov: 36 },
-          { t: W.b - 0.3, pos: V(0.4, 3.2, -4.4), tgt: mom, fov: 36 },
-          { t: W.b + 0.6, pos: V(4.0, 3.0, -0.2), tgt: V(0, 0.9, 0), fov: 44 },
-          { t: W.b + 1.5, pos: V(3.4, 5.0, 6.2), tgt: V(0, 0.6, -1.5), fov: 48 },
-          { t: W.c, pos: V(2.8, 5.2, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
+          { t: W.b + 0.45, pos: V(5.2, 3.6, -0.6), tgt: V(0, 0.9, 0), fov: 44 },
+          { t: W.b + 1.2, pos: V(3.4, 5.0, 6.2), tgt: V(0, 0.6, -1.5), fov: 48 },
+          { t: W.c - 0.35, pos: V(2.8, 5.2, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
           // round 31: on down into the car to the crew for "C" (was its own shot: one cut fewer), still looking back
-          { t: W.c + 0.7, pos: V(0.6, 2.4, 2.6), tgt: V(0, 1.4, -1.0), fov: 56 },
-          { t: W.c + 1.3, pos: V(-0.12, 1.32, 0.5), tgt: V(0, 1.85, BACK.z), fov: 64 },
+          { t: W.c + 0.6, pos: V(0.6, 2.4, 2.6), tgt: V(0, 1.4, -1.0), fov: 56 },
+          { t: W.c + 1.5, pos: V(-0.12, 1.32, 0.5), tgt: V(0, 1.85, BACK.z), fov: 64 },
           { t: W.comment, pos: V(-0.08, 1.28, 0.3), tgt: V(0, 1.85, BACK.z), fov: 64 },
         ]);
       })(),
@@ -745,7 +744,7 @@ export class Film {
     const u = Math.min(1, Math.max(0, cp.clone().sub(h).dot(axis) / axis.lengthSq()));
     const r = 2.2 * u; // the cone's radius at that height
     const d = cp.distanceTo(h.clone().add(axis.multiplyScalar(u)));
-    (w.beam.material as THREE.MeshBasicMaterial).opacity = 0.16 * smoothstep(r + 0.3, r + 1.6, d);
+    (w.beam.material as THREE.MeshBasicMaterial).opacity = 0.16 * smoothstep(r + 0.5, r + 4.5, d); // round 37: wider (v25 stills 33.6: still pale from 5 m)
   }
 
   /** Nobody is ever still: a slow sway, breathing and a blink every 3.2 s, each actor on his own phase. */
