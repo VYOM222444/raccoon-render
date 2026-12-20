@@ -261,7 +261,7 @@ function driverActs(t: number): Partial<Pose> {
   const nv = on(t, W.never - 0.05, W.crew - 0.1);
   const shake = on(t, W.dontStop, W.tire - 0.1) + on(t, W.dont2, W.today - 0.1);
   const fl = on(t, W.floor - 0.05, W.floor + 0.9);
-  const rt = on(t, W.right - 0.05, W.two2 - 0.1);
+  const rt = on(t, W.right - 0.05, W.two2 + 0.1); // round 36: hands stay up to the cut (v24: dropping them at 23.33 measured as a cut)
   const sw = on(t, W.swerve - 0.1, W.c - 0.1);
   o.lean = -0.1 * nv + 0.16 * fl - 0.14 * rt + 0.18 * sw * Math.sin((t - W.swerve) * 7);
   o.tilt = 0.16 * shake * Math.sin((t - W.dontStop) * 16) - 0.08 * nv;
@@ -430,7 +430,7 @@ function shots(L: Look): Shot[] {
     },
     {
       id: 'crew laughs: a tyre', a: W.tire, b: W.dont2, look: L, hand: 1.2,
-      cam: jumps((t) => ({ pos: drift(move(t, W.tire, W.dont2, V(2.3, 1.15, -0.7), V(2.05, 1.2, -0.95)), t), tgt: V(-0.1, 1.15, BACK.z), fov: 46 }), [{ t: W.tire + 0.31, aim: V(0.8, 0.1, 0), fov: -2 }]), // round 16: a new angle (was the same framing as the first crew shot)
+      cam: (t) => ({ pos: drift(move(t, W.tire, W.dont2, V(2.3, 1.15, -0.7), V(2.05, 1.2, -0.95)), t), tgt: V(-0.1, 1.15, BACK.z), fov: 46 }), // round 16: a new angle (was the same framing as the first crew shot)
       act: crew(2),
     },
     {
