@@ -447,13 +447,17 @@ function shots(L: Look): Shot[] {
       // from the front-left with the bank's alarm on "So today the alarm screams", along the left side as the four dive
       // in, round the back to the rear-right as he floors it. A dissolve in (new place), then no cut until the heat meter.
       id: 'bank (one orbit)', a: C.today, b: C.oneStar, dissolve: true, look: L, hand: 1.2, shutterMax: 0.6,
-      cam: keyPath([
+      cam: jumps(keyPath([
         { t: C.today, pos: V(-4.6, 1.7, 9.6), tgt: V(3.2, 2.6, -1), fov: 50 },
         { t: C.four - 0.3, pos: V(-4.2, 1.9, 7.4), tgt: V(2.4, 2.0, -1), fov: 50 },
         { t: C.four + 0.5, pos: V(-4.4, 1.6, 0.5), tgt: V(1.8, 1.2, -0.8), fov: 48 },
         { t: C.andFloor - 0.2, pos: V(-3.0, 1.6, -5.2), tgt: V(1.8, 1.2, -0.6), fov: 46 },
         { t: C.andFloor + 0.4, pos: V(0.6, 1.5, -6.4), tgt: V(0, 0.95, 0.4), fov: 44 },
         { t: C.oneStar, pos: V(2.7, 1.25, -4.4), tgt: V(0, 0.95, 0.4), fov: 44 },
+      ]), [
+        // round 45: the orbit settles on the alarm, snapping on "alarm" and "screams" (theirs jump inside slow drifts)
+        { t: W.today + 0.81, aim: V(0.35, 0.15, 0), fov: -1.5 },
+        { t: W.today + 1.14, aim: V(-0.5, -0.1, 0), fov: -1.5 },
       ]),
       act: (t, f) => {
         if (t < C.four) ((t, f) => {
@@ -514,19 +518,19 @@ function shots(L: Look): Shot[] {
     {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
       id: 'she steps off the curb', a: C.then, b: W.right, dissolve: true, look: L, hand: 0.4, // round 14: the chase dissolves into the slow moment
-      cam: (t) => ({ pos: drift(momAt(t).add(V(0.9, 0.95, 3.2)), t, 0.5), tgt: momAt(t).add(V(-1.0, 0.75, -1.5)), fov: lerp(38, 44, easeInOutSine(remap(t, C.then, W.right))) }), // round 41: close on her, from ahead, the car coming in behind her (v28: she was small in the frame) // round 38's jump on "curb" undone (v27: never counted)
+      cam: jumps((t) => ({ pos: drift(momAt(t).add(V(0.9, 0.95, 3.2)), t, 0.5), tgt: momAt(t).add(V(-1.0, 0.75, -1.5)), fov: lerp(38, 44, easeInOutSine(remap(t, C.then, W.right))) }), [{ t: W.right - 1.13, aim: V(0.25, 0.08, 0), fov: -1.5 }]), // round 41: close on her, from ahead, the car coming in behind her (v28: she was small in the frame) // round 38's jump on "curb" undone (v27: never counted)
       act: stopAct('shock', true),
     },
     {
       // "Right in front of me.": his face, the brake, shades still on
       id: 'right in front of me', a: W.right, b: W.two2, look: L, hand: 0.6,
-      cam: jumps((t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [{ t: W.right + 0.32, aim: V(-0.04, 0.015, 0), fov: -1 }, { t: W.right + 0.6, aim: V(0.085, -0.035, 0), fov: -1 }]),
+      cam: jumps((t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [{ t: W.right + 0.32, aim: V(-0.04, 0.015, 0), fov: -1 }, { t: W.right + 0.6, aim: V(0.03, -0.012, 0), fov: -1 }]),
       act: stopAct('shock', true, 4),
     },
     {
       // "Two grocery bags.": HER face, close, smiling, waving with the bags (she has no idea)
       id: 'mom close-up', a: W.two2, b: W.my, look: L, hand: 0.5, aperture: 0.6,
-      cam: jumps((t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }), [{ t: W.two2 + 0.28, aim: V(-0.07, 0.02, 0), fov: -1 }, { t: W.my - 0.53, aim: V(0.15, 0.01, 0), fov: -1 }]),
+      cam: jumps((t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }), [{ t: W.two2 + 0.28, aim: V(-0.07, 0.02, 0), fov: -1 }, { t: W.my - 0.53, aim: V(0.06, 0.02, 0), fov: -1 }]),
       act: stopAct('shock', true),
     },
     {
@@ -570,10 +574,9 @@ function shots(L: Look): Shot[] {
           // = cuts at 32.0, 32.2, 33.3)
           { t: W.so, pos: V(-0.1, 2.0, 3.0), tgt: HEAD.clone().add(V(-0.2, 0.15, 0)), fov: 44 },
           { t: W.a - 0.1, pos: V(-3.8, 2.4, 0.4), tgt: V(0, 1.1, 0), fov: 44 },
-          { t: W.a + 0.75, pos: V(-0.6, 3.0, -5.0), tgt: mom, fov: 36 },
-          { t: W.b + 0.45, pos: V(5.2, 3.6, -0.6), tgt: V(0, 0.9, 0), fov: 44 },
-          { t: W.b + 1.2, pos: V(3.4, 5.0, 6.2), tgt: V(0, 0.6, -1.5), fov: 48 },
-          { t: W.c - 0.35, pos: V(2.8, 5.2, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
+          { t: W.a + 0.55, pos: V(-0.6, 3.0, -5.0), tgt: mom, fov: 36 },
+          { t: W.b + 0.65, pos: V(5.2, 3.6, -0.6), tgt: V(0, 0.9, 0), fov: 44 },
+          { t: W.c - 0.1, pos: V(2.8, 5.2, 6.5), tgt: V(0, 0.5, -1.5), fov: 48 },
           // round 31: on down into the car to the crew for "C" (was its own shot: one cut fewer), still looking back
           { t: W.c + 0.6, pos: V(0.6, 2.4, 2.6), tgt: V(0, 1.4, -1.0), fov: 56 },
           { t: W.c + 1.5, pos: V(-0.12, 1.32, 0.5), tgt: V(0, 1.85, BACK.z), fov: 64 },
