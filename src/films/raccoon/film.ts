@@ -410,8 +410,8 @@ function shots(L: Look): Shot[] {
         { t: W.bank - 0.45, pos: V(-1.3, 0.8, 5.4), tgt: V(0.1, 1.0, 0), fov: 38 },
         { t: W.bank, pos: V(-0.9, 2.4, 3.4), tgt: V(0, 0.9, -0.5), fov: 40 }, // up before the bags fall (stills: they passed the lens)
         { t: W.bank + 0.4, pos: V(-0.5, 3.0, 1.4), tgt: V(0, 0.7, BACK.z), fov: 40 },
-        { t: W.one - 0.2, pos: V(-0.2, 2.95, 0.3), tgt: V(0, 0.7, BACK.z), fov: 40 } /* round 40: higher, over the pink headrests */, // round 24: closer on the landed cash, the $ readable
-        { t: W.one + 0.3, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
+        { t: W.one - 0.3, pos: V(-0.2, 2.85, 0.3), tgt: V(0, 0.7, BACK.z), fov: 40 } /* round 40: higher, over the pink headrests */, // round 24: closer on the landed cash, the $ readable
+        { t: W.one + 0.5, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
         { t: W.never + 0.35, pos: V(0.3, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 }, // round 25: stays right of the card (v13: the glare flashed on the way back left: a cut at 3.8 s)
         { t: W.crew, pos: V(0.3, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
       ]),
@@ -514,7 +514,7 @@ function shots(L: Look): Shot[] {
     {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
       id: 'she steps off the curb', a: C.then, b: W.right, dissolve: true, look: L, hand: 0.4, // round 14: the chase dissolves into the slow moment
-      cam: (t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) }), // round 38's jump on "curb" undone (v27: never counted)
+      cam: (t) => ({ pos: drift(momAt(t).add(V(0.9, 0.95, 3.2)), t, 0.5), tgt: momAt(t).add(V(-1.0, 0.75, -1.5)), fov: lerp(38, 44, easeInOutSine(remap(t, C.then, W.right))) }), // round 41: close on her, from ahead, the car coming in behind her (v28: she was small in the frame) // round 38's jump on "curb" undone (v27: never counted)
       act: stopAct('shock', true),
     },
     {
