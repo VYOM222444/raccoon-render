@@ -97,7 +97,7 @@ function carDetails(g: THREE.Object3D, w: number, l: number, y0: number, wheelR 
     const a = mesh(new THREE.CircleGeometry(wheelR + 0.08, 24, 0, Math.PI), arch, g, sx * (w / 2 + 0.006), wheelR + 0.02, sz * wz, false);
     a.rotation.y = sx * Math.PI / 2;
   }
-  const head = new THREE.MeshStandardMaterial({ color: '#fffbe0', emissive: '#fff2b8', emissiveIntensity: 1.4 });
+  const head = new THREE.MeshStandardMaterial({ color: '#fffbe0', emissive: '#fff2b8', emissiveIntensity: 1.0 }); // round 49: was 1.4 (0.75 read as lights off) (the headlights bloomed into white blobs close up: v34 1.4–1.6 s)
   const tail = new THREE.MeshStandardMaterial({ color: '#ff3040', emissive: '#ff2030', emissiveIntensity: 1.3 });
   for (const sx of [-1, 1]) {
     const hl = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 20), head, g, sx * (w / 2 - 0.3), y0 + 0.3, l / 2 + 0.01, false);
