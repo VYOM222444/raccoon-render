@@ -520,7 +520,7 @@ function shots(L: Look): Shot[] {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
       id: 'she steps off the curb', a: C.then, b: W.right, dissolve: true, look: L, hand: 0.4, // round 14: the chase dissolves into the slow moment
       cam: jumps((t) => ({ pos: drift(momAt(t).add(V(0.9, 0.95, 3.2)), t, 0.5), tgt: momAt(t).add(V(-1.0, 0.75, -1.5)), fov: lerp(38, 44, easeInOutSine(remap(t, C.then, W.right))) }), [{ t: W.right - 1.13, aim: V(0.25, 0.08, 0), fov: -1.5 }]), // round 41: close on her, from ahead, the car coming in behind her (v28: she was small in the frame) // round 38's jump on "curb" undone (v27: never counted)
-      act: stopAct('shock', true),
+      act: (t, f) => { stopAct('shock', true)(t, f); (f.world.beam.material as THREE.MeshBasicMaterial).opacity *= 0.25; }, // round 50: the searchlight beam faint here (v37 20.8–22.2: its pale wedges hazed the top of the slow moment)
     },
     {
       // "Right in front of me.": his face, the brake, shades still on
