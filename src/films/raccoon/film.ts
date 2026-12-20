@@ -410,7 +410,7 @@ function shots(L: Look): Shot[] {
         { t: W.bank - 0.45, pos: V(-1.3, 0.8, 5.4), tgt: V(0.1, 1.0, 0), fov: 38 },
         { t: W.bank, pos: V(-0.9, 2.4, 3.4), tgt: V(0, 0.9, -0.5), fov: 40 }, // up before the bags fall (stills: they passed the lens)
         { t: W.bank + 0.4, pos: V(-0.5, 3.0, 1.4), tgt: V(0, 0.7, BACK.z), fov: 40 },
-        { t: W.one - 0.2, pos: V(-0.3, 2.45, 0.7), tgt: V(0, 0.7, BACK.z), fov: 40 }, // round 24: closer on the landed cash, the $ readable
+        { t: W.one - 0.2, pos: V(-0.2, 2.95, 0.3), tgt: V(0, 0.7, BACK.z), fov: 40 } /* round 40: higher, over the pink headrests */, // round 24: closer on the landed cash, the $ readable
         { t: W.one + 0.3, pos: V(0.45, 1.8, 1.55), tgt: V(-0.36, 1.42, 0.48), fov: 40 }, // round 23: from the right (the sun glare off the dash blew out the frame from the left)
         { t: W.never + 0.35, pos: V(0.3, 1.98, 2.45), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 }, // round 25: stays right of the card (v13: the glare flashed on the way back left: a cut at 3.8 s)
         { t: W.crew, pos: V(0.3, 2.0, 2.55), tgt: HEAD.clone().add(V(-0.2, -0.05, 0)), fov: 38 },
@@ -421,7 +421,7 @@ function shots(L: Look): Shot[] {
       // the foil: the crew in the back seat laughs at the rule ("What if a cop jumps in front of you?")
       // round 21: runs on through his "Don't stop" (the driver-only shot cut: one cut fewer; talker quiet from there)
       id: 'crew laughs: a cop', a: W.crew, b: W.tire, look: L, hand: 1.2,
-      cam: jumps((t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.74, 0.3), V(-0.05, 1.7, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }), [
+      cam: jumps((t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.8, 0.3), V(-0.05, 1.9, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }), [
         { t: W.crew + 0.43, aim: V(0.12, -0.02, 0), fov: -1.5 }, // "laughed"
         { t: W.crew + 1.64, aim: V(-0.18, 0.02, 0), fov: -2.5 }, // "jumps"
         { t: W.dontStop, aim: V(0.1, 0, 0), fov: -1.5 }, // "Don't stop"
@@ -595,7 +595,7 @@ function shots(L: Look): Shot[] {
   joinAt(S, 'the question (one flight)', W.comment, 1.0); // round 31: the flight now ends on the crew (was 'C: the crew'); // round 18: one pull-back from the crew to his face (median shot 1.17 s, ref 1.4–1.8)
   // round 20: cuts/min 44.8 (v9) vs the reels' 16.9–39.3: three more joins, each between shots with the same cast (two more tried and undone: see REVISIONS round 20)
   joinAt(S, 'hook: the shades', W.getaway, 0.8); // pull back from his shades to the car on the boulevard
-  joinAt(S, 'crew laughs: a cop', W.tire, 1.6); // round 28: 1.0 -> 1.6 s (cutspots v15 7.97: peak 0.57 mid-move, too fast) // round 21: one move out of the back seat to the low side angle (both crew-only)
+  joinAt(S, 'crew laughs: a cop', W.tire, 1.6, 0.6); // round 40: lift 0.6 over the headrests; // round 28: 1.0 -> 1.6 s (cutspots v15 7.97: peak 0.57 mid-move, too fast) // round 21: one move out of the back seat to the low side angle (both crew-only)
   return S;
 }
 /** Mom (round 1, script B): on the right-hand kerb as the car brakes, then she steps off it into his lane, slowly
