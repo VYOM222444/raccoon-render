@@ -1,0 +1,10 @@
+{
+  "steps": ["Study rules", "Script", "Voice", "Shot plan", "Music", "Build v1 (3D)", "Fix loop rounds", "Final 1080p render"],
+  "done": 3,
+  "next": "Music track",
+  "round": 0,
+  "gap": "",
+  "render": "no render yet",
+  "voice": "Voice 57.7 s · ~4,000 credits",
+  "updated": "2026-12-21"
+}
