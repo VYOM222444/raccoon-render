@@ -512,18 +512,19 @@ function shots(L: Look): Shot[] {
       act: stopAct('shock', true),
     },
     {
-      // "My mom.": the shades come off, his face falls (worried, never a smile), a punch-in on "My"
-      id: 'my mom', a: W.my, b: W.she1, look: L, hand: 0.4,
-      cam: (t) => {
-        const k = easeInOutCubic(remap(t, W.my - 0.05, W.my + 0.2));
-        return { pos: drift(V(0.3, 1.54, 1.25).lerp(V(0.36, 1.5, 0.85), k), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 };
-      },
-      act: stopAct('worried', false, 1),
-    },
-    {
-      // "She walked six blocks to bring me lunch.": low and wide, her small in front of the big orange car
-      id: 'lunch', a: W.she1, b: W.she2, look: L, hand: 0.7,
-      cam: (t) => ({ pos: drift(move(t, W.she1, W.she2, V(0.2, 0.55, 10.0), V(0.3, 0.6, 9.2)), t), tgt: V(0.6, 0.95, 3.0), fov: 42 }),
+      // "My mom." + "She walked six blocks to bring me lunch." as ONE move (round 32; was two shots): the punch-in on
+      // his face on "My", then a pull-back out through the windscreen, past her shoulder, to low and wide: her small in
+      // front of the big orange car. Still looking back at the car all the way (no turn).
+      id: 'my mom + lunch (one move)', a: W.my, b: W.she2, look: L, hand: 0.5,
+      cam: keyPath([
+        { t: W.my - 0.05, pos: V(0.3, 1.54, 1.25), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
+        { t: W.my + 0.2, pos: V(0.36, 1.5, 0.85), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
+        { t: W.she1 - 0.05, pos: V(0.36, 1.5, 0.9), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
+        { t: W.she1 + 0.3, pos: V(-0.2, 1.95, 2.3), tgt: V(0.3, 1.2, 0.2), fov: 36 }, // up over the bonnet (stills: it ran through it)
+        { t: W.she1 + 0.7, pos: V(-0.7, 1.5, 5.2), tgt: V(0.5, 0.95, 2.6), fov: 40 },
+        { t: W.she1 + 1.25, pos: V(0.2, 0.55, 10.0), tgt: V(0.6, 0.95, 3.0), fov: 42 },
+        { t: W.she2, pos: V(0.3, 0.6, 9.2), tgt: V(0.6, 0.95, 3.0), fov: 42 },
+      ]),
       act: stopAct('worried', false, 1),
     },
     {
