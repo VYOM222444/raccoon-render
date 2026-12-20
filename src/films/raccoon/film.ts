@@ -430,7 +430,7 @@ function shots(L: Look): Shot[] {
     },
     {
       id: 'crew laughs: a tyre', a: W.tire, b: W.dont2, look: L, hand: 1.2,
-      cam: (t) => ({ pos: drift(move(t, W.tire, W.dont2, V(2.3, 1.15, -0.7), V(2.05, 1.2, -0.95)), t), tgt: V(-0.1, 1.15, BACK.z), fov: 46 }), // round 16: a new angle (was the same framing as the first crew shot)
+      cam: jumps((t) => ({ pos: drift(move(t, W.tire, W.dont2, V(2.3, 1.15, -0.7), V(2.05, 1.2, -0.95)), t), tgt: V(-0.1, 1.15, BACK.z), fov: 46 }), [{ t: W.tire + 0.31, aim: V(0.8, 0.1, 0), fov: -2 }]), // round 16: a new angle (was the same framing as the first crew shot)
       act: crew(2),
     },
     {
@@ -488,7 +488,7 @@ function shots(L: Look): Shot[] {
     {
       // "One star. Two stars.": our heat meter on the dash lights up, the road rushing at the windscreen
       id: 'heat meter', a: C.oneStar, b: C.by, look: L, hand: 1.4,
-      cam: (t) => ({ pos: drift(V(0.15, 1.78, -1.05), t, 1.5), tgt: V(0.0, 1.1, 0.4), fov: lerp(50, 43, remap(t, W.oneStar, W.by)) }), // round 1: wider, the HEAT label fits
+      cam: jumps((t) => ({ pos: drift(V(0.15, 1.78, -1.05), t, 1.5), tgt: V(0.0, 1.1, 0.4), fov: lerp(50, 43, remap(t, W.oneStar, W.by)) }), [{ t: W.star2 - 0.24, aim: V(0.12, 0.02, 0), fov: -1.5 }]), // round 1: wider, the HEAT label fits
       act: (t, f) => {
         const n = (t >= W.star1 ? 1 : 0) + (t >= W.star2 ? 1 : 0);
         f.heat(n, 0);
@@ -520,13 +520,13 @@ function shots(L: Look): Shot[] {
     {
       // "Right in front of me.": his face, the brake, shades still on
       id: 'right in front of me', a: W.right, b: W.two2, look: L, hand: 0.6,
-      cam: (t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }),
+      cam: jumps((t) => ({ pos: drift(move(t, W.right, W.two2, V(0.3, 1.55, 1.45), V(0.34, 1.52, 1.1)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [{ t: W.right + 0.6, aim: V(0.045, -0.02, 0), fov: -1 }]),
       act: stopAct('shock', true, 4),
     },
     {
       // "Two grocery bags.": HER face, close, smiling, waving with the bags (she has no idea)
       id: 'mom close-up', a: W.two2, b: W.my, look: L, hand: 0.5, aperture: 0.6,
-      cam: (t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }),
+      cam: jumps((t) => ({ pos: drift(momAt(t).add(V(-0.35, 0.92, -1.9 + 0.4 * remap(t, W.two2, W.my))), t, 0.5), tgt: momAt(t).add(V(0, 0.86, 0)), fov: 30 }), [{ t: W.my - 0.53, aim: V(0.08, 0.03, 0), fov: -1 }]),
       act: stopAct('shock', true),
     },
     {
@@ -550,12 +550,12 @@ function shots(L: Look): Shot[] {
       // the join measured as a cut in v15–v17, a haze switching in mid-move): his face in the SLICE EXPRESS cap, then a
       // slow drift left and back to the RULE #1 card swinging in front of him.
       id: 'the pizza cap + rule #1 (one move)', a: W.she2, b: W.so, look: L, hand: 0.5,
-      cam: keyPath([
+      cam: jumps(keyPath([
         { t: W.she2, pos: V(0.3, 1.62, 1.75), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 },
         { t: W.rule - 0.5, pos: V(0.34, 1.6, 1.45), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 },
         { t: W.rule + 0.4, pos: V(-0.3, 1.57, 2.35), tgt: V(-0.38, 1.5, 0.49), fov: 31 },
         { t: W.so, pos: V(-0.42, 1.54, 2.05), tgt: V(-0.4, 1.52, 0.49), fov: 30 },
-      ]),
+      ]), [{ t: W.she2 + 0.66, aim: V(0.11, 0.04, 0), fov: -1.2 }]),
       act: stopAct('worried', false, 1),
     },
     {
