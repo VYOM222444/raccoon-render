@@ -514,7 +514,7 @@ function shots(L: Look): Shot[] {
     {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
       id: 'she steps off the curb', a: C.then, b: W.right, dissolve: true, look: L, hand: 0.4, // round 14: the chase dissolves into the slow moment
-      cam: (t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) })), // round 38's jump on "curb" undone (v27: never counted)
+      cam: (t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) }), // round 38's jump on "curb" undone (v27: never counted)
       act: stopAct('shock', true),
     },
     {
