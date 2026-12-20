@@ -184,6 +184,7 @@ export interface World {
   wheel: THREE.Group;
   /** oncoming cars (in street space): the film moves them towards the camera faster than the street */
   traffic: { car: THREE.Group; z0: number }[];
+  parked: THREE.Object3D[];
   /** where the townsfolk stand, in street space (the film stands a critter on each) */
   walkers: THREE.Vector3[];
   car: THREE.Group;
@@ -299,6 +300,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const signs: [string, string][] = [['TACOS', '#ff4fa0'], ['MOTEL', '#4ff0ff'], ['SURF SHOP', '#ffe04f'], ['DONUTS', '#ff7a2a'], ['ARCADE', '#c06fff'], ['PIZZA', '#4fff8a'], ['DINER', '#ff4f4f'], ['ICE CREAM', '#ff9ef0']];
   const carCols = ['#3ad0ff', '#ff4f8a', '#f4e04a', '#7a5aff', '#4fe08a', '#ffffff', '#ff6a2a'];
   const walkers: THREE.Vector3[] = [];
+  const parked: THREE.Object3D[] = []; // round 43: the film hides any that pass through the lens
   const signMats = signs.map(([txt, nc]) => neonSign(txt, nc, 6, 1.8));
   neon.push(...signMats);
   // round 13: the shop windows were flat glowing rectangles: a lit interior instead (shelves of goods, a counter,
@@ -370,7 +372,7 @@ export function buildWorld(scene: THREE.Scene): World {
       }
       for (let z = z0 - 4; z > z0 - BLOCK; z -= 12) palm(street, sx * (8.2 + r() * 0.6), z, 7 + r() * 2.5, (r() - 0.5) * 2 + sx * 0.6, r);
       // parked cars along the curb, and (middle blocks only) townsfolk on the sidewalk
-      for (let z = z0 - 9; z > z0 - BLOCK; z -= 16) cartoonCar(street, carCols[Math.floor(r() * carCols.length)], sx * 5.6, z - r() * 4, r() > 0.5);
+      for (let z = z0 - 9; z > z0 - BLOCK; z -= 16) parked.push(cartoonCar(street, carCols[Math.floor(r() * carCols.length)], sx * 5.6, z - r() * 4, r() > 0.5));
       for (let z = z0 - 2; z > z0 - BLOCK; z -= 7 + r() * 5) {
         const x = sx * (9.2 + r() * 1.6);
         if (b >= 1 && b <= 3) walkers.push(V(x, 0.18, z));
@@ -586,5 +588,5 @@ export function buildWorld(scene: THREE.Scene): World {
   const sun = mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe0a0').multiplyScalar(2.2), fog: false }), root, 0, 0, 0, false);
   sun.position.copy(SUN_DIR.clone().multiplyScalar(420));
   sun.castShadow = false;
-  return { street, neon, rule, wheel, traffic, walkers, car, bank, alarm, alarmLight, bags, lunch, drawHeat, cap, police, heli, rotor, beam, spot };
+  return { street, neon, rule, wheel, traffic, parked, walkers, car, bank, alarm, alarmLight, bags, lunch, drawHeat, cap, police, heli, rotor, beam, spot };
 }

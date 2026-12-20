@@ -553,8 +553,8 @@ function shots(L: Look): Shot[] {
       cam: jumps(keyPath([
         { t: W.she2, pos: V(0.3, 1.62, 1.75), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 },
         { t: W.rule - 0.5, pos: V(0.34, 1.6, 1.45), tgt: HEAD.clone().add(V(-0.02, 0.12, 0)), fov: 34 },
-        { t: W.rule + 0.4, pos: V(-0.3, 1.57, 2.35), tgt: V(-0.38, 1.5, 0.49), fov: 31 },
-        { t: W.so, pos: V(-0.42, 1.54, 2.05), tgt: V(-0.4, 1.52, 0.49), fov: 30 },
+        { t: W.rule + 0.4, pos: V(-0.45, 1.57, 2.35), tgt: V(-0.56, 1.5, 0.49), fov: 34 }, // round 42: the whole card in frame
+        { t: W.so, pos: V(-0.55, 1.54, 2.05), tgt: V(-0.58, 1.52, 0.49), fov: 33 },
       ]), [{ t: W.she2 + 0.66, aim: V(0.11, 0.04, 0), fov: -1.2 }]),
       act: stopAct('worried', false, 1),
     },
@@ -875,6 +875,17 @@ export class Film {
     for (const pc of w.police) pc.car.visible = false;
     w.heli.visible = w.beam.visible = w.spot.visible = false;
     // oncoming traffic in the other lane, at their own speed, wrapping between 50 m ahead and 110 m behind
+    // round 43: parked cars along the kerb hide while within 3 m of the lens (v30 21.9 s: the camera following mom ran
+    // through a parked red car = two cuts)
+    {
+      const cp = this.core.camera.position;
+      const wp = new THREE.Vector3();
+      for (const pc of w.parked) {
+        pc.visible = true;
+        pc.getWorldPosition(wp);
+        pc.visible = !(Math.abs(wp.z - cp.z) < 3.2 && Math.abs(wp.x - cp.x) < 1.6);
+      }
+    }
     for (const [i, c] of w.traffic.entries()) {
       const z = c.z0 - d - 12 * (1 + 0.15 * i) * t;
       c.car.position.z = ((((z + 110) % 160) + 160) % 160) - 110;
