@@ -422,7 +422,7 @@ function shots(L: Look): Shot[] {
       // round 21: runs on through his "Don't stop" (the driver-only shot cut: one cut fewer; talker quiet from there)
       id: 'crew laughs: a cop', a: W.crew, b: W.tire, look: L, hand: 1.2,
       cam: jumps((t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.74, 0.3), V(-0.05, 1.7, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }), [
-        { t: W.crew + 0.43, aim: V(0.12, -0.02, 0), fov: -1.5 }, // "laughed"
+        { t: W.crew + 0.43, aim: V(0.16, -0.025, 0), fov: -1.5 }, // "laughed"
         { t: W.crew + 1.64, aim: V(-0.18, 0.02, 0), fov: -2.5 }, // "jumps"
         { t: W.dontStop, aim: V(0.1, 0, 0), fov: -1.5 }, // "Don't stop"
       ]),
@@ -436,10 +436,10 @@ function shots(L: Look): Shot[] {
     {
       // "Don't. Stop." : closer each word
       id: "driver: don't. stop.", a: W.dont2, b: C.today, look: L, hand: 0.5,
-      cam: (t) => {
-        const k = easeInOutCubic(remap(t, W.stop2 - 0.1, W.stop2 + 0.25));
-        return { pos: drift(V(0.28, 1.54, 1.35).lerp(V(0.34, 1.5, 1.0), k), t), tgt: HEAD.clone().add(V(-0.02, 0.0, 0)), fov: 32 };
-      },
+      // round 38: a jump on "Stop" (was a 0.35 s push-in that never counted as a cut; theirs snap on the stressed word)
+      cam: jumps((t) => ({ pos: drift(V(0.28, 1.54, 1.35), t), tgt: HEAD.clone().add(V(-0.02, 0.0, 0)), fov: 32 }), [
+        { t: W.stop2, aim: V(0.035, 0.01, 0), fov: -1.5 },
+      ]),
       act: driver('determined'),
     },
     {
@@ -514,7 +514,7 @@ function shots(L: Look): Shot[] {
     {
       // "And then... she steps off the curb.": over his shoulder, the car braking, a slow push on her (slow motion)
       id: 'she steps off the curb', a: C.then, b: W.right, dissolve: true, look: L, hand: 0.4, // round 14: the chase dissolves into the slow moment
-      cam: (t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) }),
+      cam: jumps((t) => ({ pos: drift(V(-1.3, 1.25, 2.9), t, 0.5), tgt: momAt(t).add(V(0, 0.75, 0)), fov: lerp(30, 40, easeInOutSine(remap(t, C.then, W.right))) }), [{ t: W.right - 0.51, aim: V(0.7, 0.12, 0), fov: -1.5 }]), // round 38: a jump on "curb"
       act: stopAct('shock', true),
     },
     {
