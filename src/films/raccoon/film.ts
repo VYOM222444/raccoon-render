@@ -544,7 +544,8 @@ function shots(L: Look): Shot[] {
         { t: W.my + 0.2, pos: V(0.36, 1.5, 0.85), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
         { t: W.she1 - 0.3, pos: V(0.36, 1.5, 0.9), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 30 },
         { t: W.she1 + 0.35, pos: V(-0.2, 1.95, 2.3), tgt: V(0.3, 1.2, 0.2), fov: 36 }, // up over the bonnet (stills: it ran through it)
-        { t: W.she1 + 0.95, pos: V(-0.7, 1.5, 5.2), tgt: V(0.5, 0.95, 2.6), fov: 40 },
+        { t: W.she1 + 0.62, pos: V(-0.45, 2.05, 3.7), tgt: V(0.4, 1.0, 1.6), fov: 38 }, // round 51: stays above the bonnet (v38 25.8: the lens went into it)
+        { t: W.she1 + 0.95, pos: V(-0.9, 1.75, 5.4), tgt: V(0.5, 0.95, 2.6), fov: 40 },
         { t: W.she1 + 1.6, pos: V(0.2, 0.55, 10.0), tgt: V(0.6, 0.95, 3.0), fov: 42 },
         { t: W.she2, pos: V(0.3, 0.6, 9.2), tgt: V(0.6, 0.95, 3.0), fov: 42 },
       ]),
