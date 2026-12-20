@@ -423,7 +423,6 @@ function shots(L: Look): Shot[] {
       id: 'crew laughs: a cop', a: W.crew, b: W.tire, look: L, hand: 1.2,
       cam: jumps((t) => ({ pos: drift(move(t, W.crew, W.tire, V(-0.15, 1.8, 0.3), V(-0.05, 1.9, 0.12)), t), tgt: V(0, 1.12, BACK.z), fov: 64 }), [
         { t: W.crew + 0.43, aim: V(0.12, -0.02, 0), fov: -1.5 }, // "laughed"
-        { t: W.crew + 0.96, aim: V(0.1, 0.03, 0), fov: -1.5 }, // "What" (round 46)
         { t: W.crew + 1.64, aim: V(-0.18, 0.02, 0), fov: -2.5 }, // "jumps"
         { t: W.dontStop, aim: V(0.1, 0, 0), fov: -1.5 }, // "Don't stop"
       ]),
@@ -591,6 +590,7 @@ function shots(L: Look): Shot[] {
       id: 'comment', a: W.comment, b: W.end, look: L, hand: 0.5,
       cam: jumps((t) => ({ pos: drift(move(t, W.comment, W.end, V(0.3, 1.55, 1.5), V(0.33, 1.53, 1.15)), t), tgt: HEAD.clone().add(V(-0.02, 0.02, 0)), fov: 32 }), [
         { t: W.end - 1.14, aim: V(-0.03, 0.01, 0), fov: -1.5 }, // "B" (round 33: a jump on each option)
+        { t: W.end - 0.79, aim: V(-0.035, 0.01, 0), fov: -1 }, // "or" (round 47)
         { t: W.end - 0.54, aim: V(0.04, -0.01, 0), fov: -1.2 }, // "C" (a snap back out: the push-in had his face cut off)
       ]),
       act: stopAct('worried', false, 1),
